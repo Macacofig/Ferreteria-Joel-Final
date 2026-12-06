@@ -13,17 +13,20 @@ public sealed class CrearModel : PageModel
     private readonly IProductosConsulta _consultas;
     private readonly IProductosComandos _comandos;
     private readonly ICatalogoConsulta _catalogo;
+    private readonly AuditoriaApi _auditoria;
     private readonly ILogger<CrearModel> _logger;
 
     public CrearModel(
         IProductosConsulta consultas,
         IProductosComandos comandos,
         ICatalogoConsulta catalogo,
+        AuditoriaApi auditoria,
         ILogger<CrearModel> logger)
     {
         _consultas = consultas;
         _comandos = comandos;
         _catalogo = catalogo;
+        _auditoria = auditoria;
         _logger = logger;
     }
 
@@ -70,17 +73,35 @@ public sealed class CrearModel : PageModel
 
             if (resultado.Exitoso)
             {
+                await _auditoria.RegistrarAsync(
+                    AuditoriaApi.Insertar,
+                    AuditoriaApi.EntidadProducto,
+                    resultado.Datos?.IdProducto,
+                    true);
+
                 TempData["Mensaje"] = resultado.Mensaje;
                 return RedirectToPage("/Productos/Index");
             }
 
             // Mensaje exacto del Patrón Result del microservicio (400/409).
             Error = resultado.Mensaje;
+
+            await _auditoria.RegistrarAsync(
+                AuditoriaApi.Insertar,
+                AuditoriaApi.EntidadProducto,
+                null,
+                false);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error al crear el producto.");
             Error = "No se pudo completar el alta. Inténtalo nuevamente.";
+
+            await _auditoria.RegistrarAsync(
+                AuditoriaApi.Insertar,
+                AuditoriaApi.EntidadProducto,
+                null,
+                false);
         }
 
         await CargarCombosAsync(cancelacion);

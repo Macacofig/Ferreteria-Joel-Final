@@ -14,17 +14,20 @@ public sealed class EditarModel : PageModel
     private readonly IProductosConsulta _consultas;
     private readonly IProductosComandos _comandos;
     private readonly ICatalogoConsulta _catalogo;
+    private readonly AuditoriaApi _auditoria;
     private readonly ILogger<EditarModel> _logger;
 
     public EditarModel(
         IProductosConsulta consultas,
         IProductosComandos comandos,
         ICatalogoConsulta catalogo,
+        AuditoriaApi auditoria,
         ILogger<EditarModel> logger)
     {
         _consultas = consultas;
         _comandos = comandos;
         _catalogo = catalogo;
+        _auditoria = auditoria;
         _logger = logger;
     }
 
@@ -120,17 +123,35 @@ public sealed class EditarModel : PageModel
 
             if (resultado.Exitoso)
             {
+                await _auditoria.RegistrarAsync(
+                    AuditoriaApi.Actualizar,
+                    AuditoriaApi.EntidadProducto,
+                    IdProducto,
+                    true);
+
                 TempData["Mensaje"] = resultado.Mensaje;
                 return RedirectToPage("/Productos/Index");
             }
 
             // Mensaje exacto del Patrón Result del microservicio (400/404/409).
             Error = resultado.Mensaje;
+
+            await _auditoria.RegistrarAsync(
+                AuditoriaApi.Actualizar,
+                AuditoriaApi.EntidadProducto,
+                IdProducto,
+                false);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error al actualizar el producto {Id}.", IdProducto);
             Error = "No se pudo completar la actualización. Inténtalo nuevamente.";
+
+            await _auditoria.RegistrarAsync(
+                AuditoriaApi.Actualizar,
+                AuditoriaApi.EntidadProducto,
+                IdProducto,
+                false);
         }
 
         await CargarCombosAsync(cancelacion);

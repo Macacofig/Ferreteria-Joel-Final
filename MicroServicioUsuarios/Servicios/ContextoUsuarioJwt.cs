@@ -26,9 +26,19 @@ namespace FERRETERIA__Joel.Servicios
                 ? id
                 : 0;
 
+        /// <summary>
+        /// Nombre para mostrar del empleado autenticado. Keycloak envía el
+        /// nombre completo en el claim <c>name</c> y el identificador en
+        /// <c>preferred_username</c>; el mapeo automático de ASP.NET no siempre
+        /// convierte <c>name</c> en <see cref="ClaimTypes.Name"/>, por lo que se
+        /// consultan ambos claims antes de rendirse. Así la bitácora siempre
+        /// puede mostrar quién realizó la operación.
+        /// </summary>
         public string NombreCompleto =>
             Usuario?.FindFirstValue(ClaimTypes.Name)
+            ?? Usuario?.FindFirstValue("name")
             ?? Usuario?.Identity?.Name
+            ?? Usuario?.FindFirstValue("preferred_username")
             ?? string.Empty;
 
         public string Rol =>

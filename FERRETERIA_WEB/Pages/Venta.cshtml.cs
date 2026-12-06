@@ -18,13 +18,16 @@ namespace FERRETERIA__Joel.Pages
     public class VentaModel : PageModel
     {
         private readonly VentasApiCliente _api;
+        private readonly AuditoriaApi _auditoria;
         private readonly ILogger<VentaModel> _logger;
 
         public VentaModel(
             VentasApiCliente api,
+            AuditoriaApi auditoria,
             ILogger<VentaModel> logger)
         {
             _api = api;
+            _auditoria = auditoria;
             _logger = logger;
         }
 
@@ -135,6 +138,12 @@ namespace FERRETERIA__Joel.Pages
 
                 if (!resultado.Exito)
                 {
+                    await _auditoria.RegistrarAsync(
+                        AuditoriaApi.Insertar,
+                        AuditoriaApi.EntidadCliente,
+                        null,
+                        false);
+
                     return BadRequest(new
                     {
                         exito = false,
@@ -142,6 +151,12 @@ namespace FERRETERIA__Joel.Pages
                         errores = resultado.Errores
                     });
                 }
+
+                await _auditoria.RegistrarAsync(
+                    AuditoriaApi.Insertar,
+                    AuditoriaApi.EntidadCliente,
+                    resultado.Id,
+                    true);
 
                 return new JsonResult(new
                 {
@@ -154,6 +169,13 @@ namespace FERRETERIA__Joel.Pages
             catch (VentasApiException ex)
             {
                 _logger.LogWarning(ex, "Error al crear un cliente desde el modal de Ventas");
+
+                await _auditoria.RegistrarAsync(
+                    AuditoriaApi.Insertar,
+                    AuditoriaApi.EntidadCliente,
+                    null,
+                    false);
+
                 return StatusCode(ex.Estado, new
                 {
                     exito = false,
@@ -163,6 +185,13 @@ namespace FERRETERIA__Joel.Pages
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al crear un cliente desde el modal de Ventas");
+
+                await _auditoria.RegistrarAsync(
+                    AuditoriaApi.Insertar,
+                    AuditoriaApi.EntidadCliente,
+                    null,
+                    false);
+
                 return StatusCode(503, new
                 {
                     exito = false,
@@ -184,14 +213,34 @@ namespace FERRETERIA__Joel.Pages
             {
                 _logger.LogError(ex, "Error no controlado al registrar la venta");
                 MensajeError = "No se pudo registrar la venta. Revise la conexión con el servicio de ventas.";
+
+                await _auditoria.RegistrarAsync(
+                    AuditoriaApi.Insertar,
+                    AuditoriaApi.EntidadVenta,
+                    null,
+                    false);
+
                 return Page();
             }
 
             if (!resultado.Exito)
             {
                 MensajeError = resultado.Mensaje;
+
+                await _auditoria.RegistrarAsync(
+                    AuditoriaApi.Insertar,
+                    AuditoriaApi.EntidadVenta,
+                    null,
+                    false);
+
                 return Page();
             }
+
+            await _auditoria.RegistrarAsync(
+                AuditoriaApi.Insertar,
+                AuditoriaApi.EntidadVenta,
+                resultado.IdVenta,
+                true);
 
             TempData["Mensaje"] = resultado.Mensaje;
             return RedirectToPage("/Ventas");
@@ -209,6 +258,13 @@ namespace FERRETERIA__Joel.Pages
             catch (VentasApiException ex)
             {
                 _logger.LogWarning(ex, "Error al registrar la venta desde Ventas");
+
+                await _auditoria.RegistrarAsync(
+                    AuditoriaApi.Insertar,
+                    AuditoriaApi.EntidadVenta,
+                    null,
+                    false);
+
                 return StatusCode(ex.Estado, new
                 {
                     exito = false,
@@ -218,6 +274,13 @@ namespace FERRETERIA__Joel.Pages
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error no controlado al registrar la venta");
+
+                await _auditoria.RegistrarAsync(
+                    AuditoriaApi.Insertar,
+                    AuditoriaApi.EntidadVenta,
+                    null,
+                    false);
+
                 return StatusCode(503, new
                 {
                     exito = false,
@@ -227,12 +290,24 @@ namespace FERRETERIA__Joel.Pages
 
             if (!resultado.Exito)
             {
+                await _auditoria.RegistrarAsync(
+                    AuditoriaApi.Insertar,
+                    AuditoriaApi.EntidadVenta,
+                    null,
+                    false);
+
                 return BadRequest(new
                 {
                     exito = false,
                     mensaje = resultado.Mensaje
                 });
             }
+
+            await _auditoria.RegistrarAsync(
+                AuditoriaApi.Insertar,
+                AuditoriaApi.EntidadVenta,
+                resultado.IdVenta,
+                true);
 
             string token = UrlProtector.Cifrar(resultado.IdVenta.ToString());
 

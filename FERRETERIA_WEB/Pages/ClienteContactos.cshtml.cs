@@ -16,15 +16,18 @@ namespace FERRETERIA__Joel.Pages
     {
         private readonly IServicioContactos _contactos;
         private readonly IServicioClientes _clientes;
+        private readonly AuditoriaApi _auditoria;
         private readonly ILogger<ClienteContactosModel> _logger;
 
         public ClienteContactosModel(
             IServicioContactos contactos,
             IServicioClientes clientes,
+            AuditoriaApi auditoria,
             ILogger<ClienteContactosModel> logger)
         {
             _contactos = contactos;
             _clientes = clientes;
+            _auditoria = auditoria;
             _logger = logger;
         }
 
@@ -91,9 +94,15 @@ namespace FERRETERIA__Joel.Pages
                 return RedirectToPage("/Clientes");
             }
 
-            await EjecutarAsync(
+            RespuestaApi<ContactoApi>? resultado = await EjecutarAsync(
                 () => _contactos.CrearAsync(ObtenerToken(), IdCliente, Solicitud),
                 "No se pudo registrar el contacto.");
+
+            await _auditoria.RegistrarAsync(
+                AuditoriaApi.Insertar,
+                AuditoriaApi.EntidadContacto,
+                resultado?.Datos?.IdContacto,
+                resultado?.Exitoso ?? false);
 
             Solicitud = new ContactoSolicitudApi();
             return Redireccionar();
@@ -102,9 +111,15 @@ namespace FERRETERIA__Joel.Pages
         /// <summary>Edición de un contacto activo.</summary>
         public async Task<IActionResult> OnPostActualizarAsync(int idContacto)
         {
-            await EjecutarAsync(
+            RespuestaApi<ContactoApi>? resultado = await EjecutarAsync(
                 () => _contactos.ActualizarAsync(ObtenerToken(), idContacto, Solicitud),
                 "No se pudo actualizar el contacto.");
+
+            await _auditoria.RegistrarAsync(
+                AuditoriaApi.Actualizar,
+                AuditoriaApi.EntidadContacto,
+                idContacto,
+                resultado?.Exitoso ?? false);
 
             Solicitud = new ContactoSolicitudApi();
             return Redireccionar();
@@ -113,9 +128,15 @@ namespace FERRETERIA__Joel.Pages
         /// <summary>Baja lógica del contacto (solo administrador).</summary>
         public async Task<IActionResult> OnPostBajaAsync(int idContacto)
         {
-            await EjecutarAsync(
+            RespuestaApi<object>? resultado = await EjecutarAsync(
                 () => _contactos.DarDeBajaAsync(ObtenerToken(), idContacto),
                 "No se pudo dar de baja al contacto.");
+
+            await _auditoria.RegistrarAsync(
+                AuditoriaApi.Eliminar,
+                AuditoriaApi.EntidadContacto,
+                idContacto,
+                resultado?.Exitoso ?? false);
 
             return Redireccionar();
         }
@@ -123,9 +144,15 @@ namespace FERRETERIA__Joel.Pages
         /// <summary>Reactivación de un contacto dado de baja (solo administrador).</summary>
         public async Task<IActionResult> OnPostReactivarAsync(int idContacto)
         {
-            await EjecutarAsync(
+            RespuestaApi<object>? resultado = await EjecutarAsync(
                 () => _contactos.ReactivarAsync(ObtenerToken(), idContacto),
                 "No se pudo reactivar al contacto.");
+
+            await _auditoria.RegistrarAsync(
+                AuditoriaApi.Actualizar,
+                AuditoriaApi.EntidadContacto,
+                idContacto,
+                resultado?.Exitoso ?? false);
 
             return Redireccionar();
         }
@@ -133,37 +160,22 @@ namespace FERRETERIA__Joel.Pages
         private IActionResult Redireccionar() =>
             RedirectToPage(new { idCliente = IdCliente, soloActivos = SoloActivos });
 
-        private async Task EjecutarAsync(
-            Func<Task<RespuestaApi<object>>> operacion,
+        private async Task<RespuestaApi<T>?> EjecutarAsync<T>(
+            Func<Task<RespuestaApi<T>>> operacion,
             string mensajeError)
         {
             try
             {
-                RespuestaApi<object> resultado = await operacion();
+                RespuestaApi<T> resultado = await operacion();
                 TempData[resultado.Exitoso ? "Mensaje" : "MensajeError"] =
                     string.IsNullOrWhiteSpace(resultado.Mensaje) ? mensajeError : resultado.Mensaje;
+                return resultado;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al operar sobre un contacto de cliente.");
                 TempData["MensajeError"] = mensajeError;
-            }
-        }
-
-        private async Task EjecutarAsync(
-            Func<Task<RespuestaApi<ContactoApi>>> operacion,
-            string mensajeError)
-        {
-            try
-            {
-                RespuestaApi<ContactoApi> resultado = await operacion();
-                TempData[resultado.Exitoso ? "Mensaje" : "MensajeError"] =
-                    string.IsNullOrWhiteSpace(resultado.Mensaje) ? mensajeError : resultado.Mensaje;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error al guardar un contacto de cliente.");
-                TempData["MensajeError"] = mensajeError;
+                return null;
             }
         }
 

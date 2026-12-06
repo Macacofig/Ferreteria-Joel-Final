@@ -61,6 +61,10 @@ builder.Services.AddHttpClient<UsuariosApiCliente>(client =>
 // AdaptadorServicioUsuarios envuelve al cliente HTTP (adaptee), que es el único
 // que conoce el ApiGateway y las rutas del microservicio de usuarios.
 builder.Services.AddScoped<IServicioUsuarios, AdaptadorServicioUsuarios>();
+// Auditoría de los módulos CRUD del front: envía la operación al servicio de
+// usuarios con el JWT de la sesión, de modo que la bitácora refleje quién
+// realizó cada cambio.
+builder.Services.AddScoped<AuditoriaApi>();
 
 string proveedoresApiUrl = builder.Configuration["Servicios:ProveedoresApiUrl"]
     ?? builder.Configuration["Servicios__ProveedoresApiUrl"]

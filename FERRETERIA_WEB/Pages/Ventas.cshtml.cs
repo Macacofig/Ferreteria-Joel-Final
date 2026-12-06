@@ -17,11 +17,16 @@ namespace FERRETERIA__Joel.Pages
     public class VentasModel : PageModel
     {
         private readonly VentasApiCliente _api;
+        private readonly AuditoriaApi _auditoria;
         private readonly ILogger<VentasModel> _logger;
 
-        public VentasModel(VentasApiCliente api, ILogger<VentasModel> logger)
+        public VentasModel(
+            VentasApiCliente api,
+            AuditoriaApi auditoria,
+            ILogger<VentasModel> logger)
         {
             _api = api;
+            _auditoria = auditoria;
             _logger = logger;
         }
 
@@ -98,6 +103,7 @@ namespace FERRETERIA__Joel.Pages
                 return RedirectToPage();
             }
 
+            bool exitoso = false;
             try
             {
                 ResultadoVentaApi resultado = await _api.AnularVentaAsync(
@@ -107,6 +113,7 @@ namespace FERRETERIA__Joel.Pages
                         ? string.Empty
                         : NormalizadorTexto.Colapsar(motivoAnulacion));
 
+                exitoso = resultado.Exito;
                 if (!resultado.Exito)
                 {
                     TempData["MensajeError"] = resultado.Mensaje;
@@ -128,6 +135,12 @@ namespace FERRETERIA__Joel.Pages
                 TempData["MensajeError"] =
                     "No se pudo anular la venta. Revise la conexión con el servicio de ventas.";
             }
+
+            await _auditoria.RegistrarAsync(
+                AuditoriaApi.Actualizar,
+                AuditoriaApi.EntidadVenta,
+                idVenta,
+                exitoso);
 
             return RedirectToPage();
         }

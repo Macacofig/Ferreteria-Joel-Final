@@ -10,11 +10,16 @@ namespace FERRETERIA__Joel.Pages.Proveedores;
 public class CrearModel : PageModel
 {
     private readonly IServicioProveedores _proveedores;
+    private readonly AuditoriaApi _auditoria;
     private readonly ILogger<CrearModel> _logger;
 
-    public CrearModel(IServicioProveedores proveedores, ILogger<CrearModel> logger)
+    public CrearModel(
+        IServicioProveedores proveedores,
+        AuditoriaApi auditoria,
+        ILogger<CrearModel> logger)
     {
         _proveedores = proveedores;
+        _auditoria = auditoria;
         _logger = logger;
     }
 
@@ -37,6 +42,12 @@ public class CrearModel : PageModel
             var respuesta = await _proveedores.CrearAsync(ObtenerToken(), Formulario);
             if (respuesta.Exitoso)
             {
+                await _auditoria.RegistrarAsync(
+                    AuditoriaApi.Insertar,
+                    AuditoriaApi.EntidadProveedor,
+                    respuesta.Datos?.Id,
+                    true);
+
                 TempData["Mensaje"] = string.IsNullOrWhiteSpace(respuesta.Mensaje)
                     ? "Proveedor registrado correctamente."
                     : respuesta.Mensaje;
@@ -45,12 +56,26 @@ public class CrearModel : PageModel
 
             AplicarErrores(respuesta);
             TempData["MensajeError"] = MensajeError(respuesta, "No se pudo registrar el proveedor.");
+
+            await _auditoria.RegistrarAsync(
+                AuditoriaApi.Insertar,
+                AuditoriaApi.EntidadProveedor,
+                null,
+                false);
+
             return Page();
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error inesperado al registrar proveedor.");
             TempData["MensajeError"] = "Ocurrió un error inesperado al registrar el proveedor.";
+
+            await _auditoria.RegistrarAsync(
+                AuditoriaApi.Insertar,
+                AuditoriaApi.EntidadProveedor,
+                null,
+                false);
+
             return Page();
         }
     }

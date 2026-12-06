@@ -10,6 +10,18 @@ namespace FERRETERIA__Joel.Servicios
     /// </summary>
     public class AuditoriaApi
     {
+        public const string Insertar = "INSERT";
+        public const string Actualizar = "UPDATE";
+        public const string Eliminar = "DELETE";
+
+        public const string EntidadCliente = "cliente";
+        public const string EntidadContacto = "contacto";
+        public const string EntidadProducto = "producto";
+        public const string EntidadCategoria = "categoria";
+        public const string EntidadMarca = "marca";
+        public const string EntidadProveedor = "proveedor";
+        public const string EntidadVenta = "venta";
+
         private readonly IServicioUsuarios _api;
         private readonly IHttpContextAccessor _accesor;
         private readonly ILogger<AuditoriaApi> _logger;

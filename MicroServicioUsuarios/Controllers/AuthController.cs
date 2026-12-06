@@ -1,5 +1,4 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
 using FERRETERIA__Joel.Aplicacion.Modelos;
 using FERRETERIA__Joel.Aplicacion.Servicios;
 using FERRETERIA__Joel.Dominio.Constantes;
@@ -164,8 +163,10 @@ namespace FERRETERIA__Joel.ServicioUsuarios.Controllers
             {
                 await _bitacora.RegistrarLogoutAsync(
                     _contextoUsuario.IdEmpleado,
-                    User.FindFirstValue(ClaimTypes.Name),
-                    User.FindFirstValue(ClaimTypes.Role) ?? RolesSistema.EmpleadoVenta);
+                    _contextoUsuario.NombreCompleto,
+                    string.IsNullOrWhiteSpace(_contextoUsuario.Rol)
+                        ? RolesSistema.EmpleadoVenta
+                        : _contextoUsuario.Rol);
             }
             catch (Exception ex)
             {

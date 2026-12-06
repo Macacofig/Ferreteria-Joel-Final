@@ -17,13 +17,16 @@ namespace FERRETERIA__Joel.Pages
     public class ClienteFormularioModel : PageModel
     {
         private readonly IServicioClientes _api;
+        private readonly AuditoriaApi _auditoria;
         private readonly ILogger<ClienteFormularioModel> _logger;
 
         public ClienteFormularioModel(
             IServicioClientes api,
+            AuditoriaApi auditoria,
             ILogger<ClienteFormularioModel> logger)
         {
             _api = api;
+            _auditoria = auditoria;
             _logger = logger;
         }
 
@@ -106,6 +109,13 @@ namespace FERRETERIA__Joel.Pages
                 IdCliente = idCliente;
             }
 
+            string operacion = IdCliente.HasValue
+                ? AuditoriaApi.Actualizar
+                : AuditoriaApi.Insertar;
+
+            bool exitoso = false;
+            int? idAfectado = IdCliente;
+
             try
             {
                 string? token = ObtenerToken();
@@ -116,6 +126,15 @@ namespace FERRETERIA__Joel.Pages
 
                 if (respuesta.Exitoso)
                 {
+                    exitoso = true;
+                    idAfectado = IdCliente ?? respuesta.Datos?.IdCliente;
+
+                    await _auditoria.RegistrarAsync(
+                        operacion,
+                        AuditoriaApi.EntidadCliente,
+                        idAfectado,
+                        true);
+
                     TempData["Mensaje"] = respuesta.Mensaje;
                     return RedirectToPage("/Clientes");
                 }
@@ -133,6 +152,12 @@ namespace FERRETERIA__Joel.Pages
                 MensajeGeneral =
                     "No se pudo conectar con el servicio de clientes. Verifique que esté en ejecución.";
             }
+
+            await _auditoria.RegistrarAsync(
+                operacion,
+                AuditoriaApi.EntidadCliente,
+                idAfectado,
+                exitoso);
 
             return Page();
         }

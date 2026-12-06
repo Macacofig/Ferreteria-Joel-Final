@@ -11,11 +11,16 @@ namespace FERRETERIA__Joel.Pages.Proveedores;
 public class EditarModel : PageModel
 {
     private readonly IServicioProveedores _proveedores;
+    private readonly AuditoriaApi _auditoria;
     private readonly ILogger<EditarModel> _logger;
 
-    public EditarModel(IServicioProveedores proveedores, ILogger<EditarModel> logger)
+    public EditarModel(
+        IServicioProveedores proveedores,
+        AuditoriaApi auditoria,
+        ILogger<EditarModel> logger)
     {
         _proveedores = proveedores;
+        _auditoria = auditoria;
         _logger = logger;
     }
 
@@ -60,6 +65,12 @@ public class EditarModel : PageModel
             var respuesta = await _proveedores.ActualizarAsync(ObtenerToken(), idProveedor, Formulario);
             if (respuesta.Exitoso)
             {
+                await _auditoria.RegistrarAsync(
+                    AuditoriaApi.Actualizar,
+                    AuditoriaApi.EntidadProveedor,
+                    idProveedor,
+                    true);
+
                 TempData["Mensaje"] = string.IsNullOrWhiteSpace(respuesta.Mensaje)
                     ? "Proveedor actualizado correctamente."
                     : respuesta.Mensaje;
@@ -68,12 +79,26 @@ public class EditarModel : PageModel
 
             AplicarErrores(respuesta);
             TempData["MensajeError"] = MensajeError(respuesta, "No se pudo actualizar el proveedor.");
+
+            await _auditoria.RegistrarAsync(
+                AuditoriaApi.Actualizar,
+                AuditoriaApi.EntidadProveedor,
+                idProveedor,
+                false);
+
             return Page();
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error inesperado al actualizar proveedor {ProveedorId}.", idProveedor);
             TempData["MensajeError"] = "Ocurrió un error inesperado al actualizar el proveedor.";
+
+            await _auditoria.RegistrarAsync(
+                AuditoriaApi.Actualizar,
+                AuditoriaApi.EntidadProveedor,
+                idProveedor,
+                false);
+
             return Page();
         }
     }

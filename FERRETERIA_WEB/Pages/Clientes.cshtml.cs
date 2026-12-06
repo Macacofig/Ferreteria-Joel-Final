@@ -15,11 +15,16 @@ namespace FERRETERIA__Joel.Pages
     public class ClientesModel : PageModel
     {
         private readonly IServicioClientes _api;
+        private readonly AuditoriaApi _auditoria;
         private readonly ILogger<ClientesModel> _logger;
 
-        public ClientesModel(IServicioClientes api, ILogger<ClientesModel> logger)
+        public ClientesModel(
+            IServicioClientes api,
+            AuditoriaApi auditoria,
+            ILogger<ClientesModel> logger)
         {
             _api = api;
+            _auditoria = auditoria;
             _logger = logger;
         }
 
@@ -67,9 +72,15 @@ namespace FERRETERIA__Joel.Pages
         /// <summary>Baja lógica del cliente (solo administrador).</summary>
         public async Task<IActionResult> OnPostBajaAsync(int idCliente)
         {
-            await EjecutarAsync(
+            bool exitoso = await EjecutarAsync(
                 () => _api.DarDeBajaAsync(ObtenerToken(), idCliente),
                 "No se pudo dar de baja al cliente. Inténtelo nuevamente.");
+
+            await _auditoria.RegistrarAsync(
+                AuditoriaApi.Eliminar,
+                AuditoriaApi.EntidadCliente,
+                idCliente,
+                exitoso);
 
             return RedirectToPage();
         }
@@ -77,14 +88,20 @@ namespace FERRETERIA__Joel.Pages
         /// <summary>Reactiva a un cliente dado de baja (solo administrador).</summary>
         public async Task<IActionResult> OnPostReactivarAsync(int idCliente)
         {
-            await EjecutarAsync(
+            bool exitoso = await EjecutarAsync(
                 () => _api.ReactivarAsync(ObtenerToken(), idCliente),
                 "No se pudo reactivar al cliente. Inténtelo nuevamente.");
+
+            await _auditoria.RegistrarAsync(
+                AuditoriaApi.Actualizar,
+                AuditoriaApi.EntidadCliente,
+                idCliente,
+                exitoso);
 
             return RedirectToPage();
         }
 
-        private async Task EjecutarAsync(
+        private async Task<bool> EjecutarAsync(
             Func<Task<RespuestaApi<object>>> operacion,
             string mensajeError)
         {
@@ -100,11 +117,14 @@ namespace FERRETERIA__Joel.Pages
                 {
                     TempData["MensajeError"] = resultado.Mensaje;
                 }
+
+                return resultado.Exitoso;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al operar sobre un cliente.");
                 TempData["MensajeError"] = mensajeError;
+                return false;
             }
         }
 

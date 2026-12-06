@@ -14,15 +14,18 @@ public sealed class IndexModel : PageModel
 {
     private readonly IProductosConsulta _consultas;
     private readonly IProductosComandos _comandos;
+    private readonly AuditoriaApi _auditoria;
     private readonly ILogger<IndexModel> _logger;
 
     public IndexModel(
         IProductosConsulta consultas,
         IProductosComandos comandos,
+        AuditoriaApi auditoria,
         ILogger<IndexModel> logger)
     {
         _consultas = consultas;
         _comandos = comandos;
+        _auditoria = auditoria;
         _logger = logger;
     }
 
@@ -55,10 +58,14 @@ public sealed class IndexModel : PageModel
         string? ordenarPor,
         string? direccion)
     {
+        bool exitoso = false;
+
         try
         {
             ResultadoApi<MensajeApi> resultado =
                 await _comandos.DarDeBajaAsync(idProducto);
+
+            exitoso = resultado.Exitoso;
 
             if (resultado.Exitoso)
             {
@@ -76,6 +83,12 @@ public sealed class IndexModel : PageModel
                 "No se pudo completar la eliminación. Inténtalo nuevamente.";
         }
 
+        await _auditoria.RegistrarAsync(
+            AuditoriaApi.Eliminar,
+            AuditoriaApi.EntidadProducto,
+            idProducto,
+            exitoso);
+
         NormalizarOrden(ordenarPor, direccion);
 
         return RedirectToPage(new
@@ -91,10 +104,14 @@ public sealed class IndexModel : PageModel
         string? ordenarPor,
         string? direccion)
     {
+        bool exitoso = false;
+
         try
         {
             ResultadoApi<MensajeApi> resultado =
                 await _comandos.ReactivarAsync(idProducto);
+
+            exitoso = resultado.Exitoso;
 
             if (resultado.Exitoso)
             {
@@ -111,6 +128,12 @@ public sealed class IndexModel : PageModel
             TempData["MensajeError"] =
                 "No se pudo reactivar el producto. Inténtalo nuevamente.";
         }
+
+        await _auditoria.RegistrarAsync(
+            AuditoriaApi.Actualizar,
+            AuditoriaApi.EntidadProducto,
+            idProducto,
+            exitoso);
 
         NormalizarOrden(ordenarPor, direccion);
 

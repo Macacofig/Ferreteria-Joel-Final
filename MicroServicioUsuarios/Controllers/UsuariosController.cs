@@ -1,5 +1,4 @@
-﻿using System.Security.Claims;
-using FERRETERIA__Joel.Aplicacion.Modelos;
+﻿using FERRETERIA__Joel.Aplicacion.Modelos;
 using FERRETERIA__Joel.Aplicacion.Servicios;
 using FERRETERIA__Joel.Dominio.Constantes;
 using FERRETERIA__Joel.Dominio.Entidades;
@@ -443,8 +442,10 @@ namespace FERRETERIA__Joel.ServicioUsuarios.Controllers
                     idRegistro,
                     exitoso,
                     id > 0 ? id : null,
-                    User.FindFirstValue(ClaimTypes.Name),
-                    User.FindFirstValue(ClaimTypes.Role) ?? RolesSistema.EmpleadoVenta);
+                    _contextoUsuario.NombreCompleto,
+                    string.IsNullOrWhiteSpace(_contextoUsuario.Rol)
+                        ? RolesSistema.EmpleadoVenta
+                        : _contextoUsuario.Rol);
             }
             catch (Exception ex)
             {

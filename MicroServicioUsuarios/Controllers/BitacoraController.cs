@@ -1,5 +1,4 @@
-﻿using System.Security.Claims;
-using FERRETERIA__Joel.Aplicacion.Servicios;
+﻿using FERRETERIA__Joel.Aplicacion.Servicios;
 using FERRETERIA__Joel.Dominio.Constantes;
 using FERRETERIA__Joel.Dominio.Entidades;
 using FERRETERIA__Joel.Aplicacion.Modelos;
@@ -23,7 +22,7 @@ namespace FERRETERIA__Joel.ServicioUsuarios.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = RolesSistema.Administrador)]
+        [Authorize(Roles = RolesSistema.Personal)]
         public async Task<IActionResult> Registrar(
             [FromBody] BitacoraRequest solicitud)
         {
@@ -36,15 +35,23 @@ namespace FERRETERIA__Joel.ServicioUsuarios.Controllers
             }
 
             int id = _contextoUsuario.IdEmpleado;
+
+            if (id <= 0)
+            {
+                return Unauthorized(RespuestaApi<object>.Error(
+                    "La sesión no es válida."));
+            }
+
             await _bitacora.RegistrarOperacionAsync(
                 solicitud.Operacion.Trim().ToUpperInvariant(),
                 solicitud.Entidad.Trim(),
                 solicitud.IdRegistroAfectado,
                 solicitud.Exitoso,
-                id > 0 ? id : null,
-                User.FindFirstValue(ClaimTypes.Name),
-                User.FindFirstValue(ClaimTypes.Role)
-                    ?? RolesSistema.EmpleadoVenta);
+                id,
+                _contextoUsuario.NombreCompleto,
+                string.IsNullOrWhiteSpace(_contextoUsuario.Rol)
+                    ? RolesSistema.EmpleadoVenta
+                    : _contextoUsuario.Rol);
 
             return Ok(RespuestaApi<object>.Ok(
                 new { },

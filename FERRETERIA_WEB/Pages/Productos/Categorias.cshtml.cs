@@ -16,15 +16,18 @@ public sealed class CategoriasModel : PageModel
 {
     private readonly ICatalogoConsulta _catalogo;
     private readonly ICatalogoComandos _comandos;
+    private readonly AuditoriaApi _auditoria;
     private readonly ILogger<CategoriasModel> _logger;
 
     public CategoriasModel(
         ICatalogoConsulta catalogo,
         ICatalogoComandos comandos,
+        AuditoriaApi auditoria,
         ILogger<CategoriasModel> logger)
     {
         _catalogo = catalogo;
         _comandos = comandos;
+        _auditoria = auditoria;
         _logger = logger;
     }
 
@@ -77,11 +80,23 @@ public sealed class CategoriasModel : PageModel
 
                 if (resultado.Exitoso)
                 {
+                    await _auditoria.RegistrarAsync(
+                        AuditoriaApi.Actualizar,
+                        AuditoriaApi.EntidadCategoria,
+                        IdEditar.Value,
+                        true);
+
                     TempData["Mensaje"] = resultado.Mensaje;
                     return RedirectToPage();
                 }
 
                 ErrorModal = resultado.Mensaje;
+
+                await _auditoria.RegistrarAsync(
+                    AuditoriaApi.Actualizar,
+                    AuditoriaApi.EntidadCategoria,
+                    IdEditar.Value,
+                    false);
             }
             else
             {
@@ -90,11 +105,23 @@ public sealed class CategoriasModel : PageModel
 
                 if (resultado.Exitoso)
                 {
+                    await _auditoria.RegistrarAsync(
+                        AuditoriaApi.Insertar,
+                        AuditoriaApi.EntidadCategoria,
+                        resultado.Datos?.IdCategoria,
+                        true);
+
                     TempData["Mensaje"] = resultado.Mensaje;
                     return RedirectToPage();
                 }
 
                 ErrorModal = resultado.Mensaje;
+
+                await _auditoria.RegistrarAsync(
+                    AuditoriaApi.Insertar,
+                    AuditoriaApi.EntidadCategoria,
+                    null,
+                    false);
             }
         }
         catch (Exception ex)
@@ -103,6 +130,12 @@ public sealed class CategoriasModel : PageModel
             ErrorModal = IdEditar.HasValue
                 ? "No se pudo completar la edición. Inténtalo nuevamente."
                 : "No se pudo completar el alta. Inténtalo nuevamente.";
+
+            await _auditoria.RegistrarAsync(
+                IdEditar.HasValue ? AuditoriaApi.Actualizar : AuditoriaApi.Insertar,
+                AuditoriaApi.EntidadCategoria,
+                IdEditar.HasValue ? IdEditar.Value : null,
+                false);
         }
 
         AbrirModal = true;
@@ -123,11 +156,13 @@ public sealed class CategoriasModel : PageModel
         short idCategoria,
         CancellationToken cancelacion = default)
     {
+        bool exitoso = false;
         try
         {
             ResultadoApi<MensajeApi> resultado =
                 await _comandos.DarDeBajaCategoriaAsync(idCategoria, cancelacion);
 
+            exitoso = resultado.Exitoso;
             if (resultado.Exitoso)
             {
                 TempData["Mensaje"] = resultado.Mensaje;
@@ -144,6 +179,12 @@ public sealed class CategoriasModel : PageModel
                 "No se pudo completar la eliminación. Inténtalo nuevamente.";
         }
 
+        await _auditoria.RegistrarAsync(
+            AuditoriaApi.Eliminar,
+            AuditoriaApi.EntidadCategoria,
+            idCategoria,
+            exitoso);
+
         return RedirectToPage();
     }
 
@@ -152,11 +193,13 @@ public sealed class CategoriasModel : PageModel
         short idCategoria,
         CancellationToken cancelacion = default)
     {
+        bool exitoso = false;
         try
         {
             ResultadoApi<MensajeApi> resultado =
                 await _comandos.ReactivarCategoriaAsync(idCategoria, cancelacion);
 
+            exitoso = resultado.Exitoso;
             if (resultado.Exitoso)
             {
                 TempData["Mensaje"] = resultado.Mensaje;
@@ -172,6 +215,12 @@ public sealed class CategoriasModel : PageModel
             TempData["MensajeError"] =
                 "No se pudo reactivar la categoría. Inténtalo nuevamente.";
         }
+
+        await _auditoria.RegistrarAsync(
+            AuditoriaApi.Actualizar,
+            AuditoriaApi.EntidadCategoria,
+            idCategoria,
+            exitoso);
 
         return RedirectToPage();
     }

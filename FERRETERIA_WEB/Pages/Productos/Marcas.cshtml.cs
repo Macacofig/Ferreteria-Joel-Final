@@ -16,15 +16,18 @@ public sealed class MarcasModel : PageModel
 {
     private readonly ICatalogoConsulta _catalogo;
     private readonly ICatalogoComandos _comandos;
+    private readonly AuditoriaApi _auditoria;
     private readonly ILogger<MarcasModel> _logger;
 
     public MarcasModel(
         ICatalogoConsulta catalogo,
         ICatalogoComandos comandos,
+        AuditoriaApi auditoria,
         ILogger<MarcasModel> logger)
     {
         _catalogo = catalogo;
         _comandos = comandos;
+        _auditoria = auditoria;
         _logger = logger;
     }
 
@@ -74,11 +77,23 @@ public sealed class MarcasModel : PageModel
 
                 if (resultado.Exitoso)
                 {
+                    await _auditoria.RegistrarAsync(
+                        AuditoriaApi.Actualizar,
+                        AuditoriaApi.EntidadMarca,
+                        IdEditar.Value,
+                        true);
+
                     TempData["Mensaje"] = resultado.Mensaje;
                     return RedirectToPage();
                 }
 
                 ErrorModal = resultado.Mensaje;
+
+                await _auditoria.RegistrarAsync(
+                    AuditoriaApi.Actualizar,
+                    AuditoriaApi.EntidadMarca,
+                    IdEditar.Value,
+                    false);
             }
             else
             {
@@ -87,11 +102,23 @@ public sealed class MarcasModel : PageModel
 
                 if (resultado.Exitoso)
                 {
+                    await _auditoria.RegistrarAsync(
+                        AuditoriaApi.Insertar,
+                        AuditoriaApi.EntidadMarca,
+                        resultado.Datos?.IdMarca,
+                        true);
+
                     TempData["Mensaje"] = resultado.Mensaje;
                     return RedirectToPage();
                 }
 
                 ErrorModal = resultado.Mensaje;
+
+                await _auditoria.RegistrarAsync(
+                    AuditoriaApi.Insertar,
+                    AuditoriaApi.EntidadMarca,
+                    null,
+                    false);
             }
         }
         catch (Exception ex)
@@ -100,6 +127,12 @@ public sealed class MarcasModel : PageModel
             ErrorModal = IdEditar.HasValue
                 ? "No se pudo completar la edición. Inténtalo nuevamente."
                 : "No se pudo completar el alta. Inténtalo nuevamente.";
+
+            await _auditoria.RegistrarAsync(
+                IdEditar.HasValue ? AuditoriaApi.Actualizar : AuditoriaApi.Insertar,
+                AuditoriaApi.EntidadMarca,
+                IdEditar.HasValue ? IdEditar.Value : null,
+                false);
         }
 
         AbrirModal = true;
@@ -120,11 +153,13 @@ public sealed class MarcasModel : PageModel
         short idMarca,
         CancellationToken cancelacion = default)
     {
+        bool exitoso = false;
         try
         {
             ResultadoApi<MensajeApi> resultado =
                 await _comandos.DarDeBajaMarcaAsync(idMarca, cancelacion);
 
+            exitoso = resultado.Exitoso;
             if (resultado.Exitoso)
             {
                 TempData["Mensaje"] = resultado.Mensaje;
@@ -141,6 +176,12 @@ public sealed class MarcasModel : PageModel
                 "No se pudo completar la eliminación. Inténtalo nuevamente.";
         }
 
+        await _auditoria.RegistrarAsync(
+            AuditoriaApi.Eliminar,
+            AuditoriaApi.EntidadMarca,
+            idMarca,
+            exitoso);
+
         return RedirectToPage();
     }
 
@@ -149,11 +190,13 @@ public sealed class MarcasModel : PageModel
         short idMarca,
         CancellationToken cancelacion = default)
     {
+        bool exitoso = false;
         try
         {
             ResultadoApi<MensajeApi> resultado =
                 await _comandos.ReactivarMarcaAsync(idMarca, cancelacion);
 
+            exitoso = resultado.Exitoso;
             if (resultado.Exitoso)
             {
                 TempData["Mensaje"] = resultado.Mensaje;
@@ -169,6 +212,12 @@ public sealed class MarcasModel : PageModel
             TempData["MensajeError"] =
                 "No se pudo reactivar la marca. Inténtalo nuevamente.";
         }
+
+        await _auditoria.RegistrarAsync(
+            AuditoriaApi.Actualizar,
+            AuditoriaApi.EntidadMarca,
+            idMarca,
+            exitoso);
 
         return RedirectToPage();
     }

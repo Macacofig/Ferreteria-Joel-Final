@@ -10,11 +10,16 @@ namespace FERRETERIA__Joel.Pages.Proveedores;
 public class IndexModel : PageModel
 {
     private readonly IServicioProveedores _proveedores;
+    private readonly AuditoriaApi _auditoria;
     private readonly ILogger<IndexModel> _logger;
 
-    public IndexModel(IServicioProveedores proveedores, ILogger<IndexModel> logger)
+    public IndexModel(
+        IServicioProveedores proveedores,
+        AuditoriaApi auditoria,
+        ILogger<IndexModel> logger)
     {
         _proveedores = proveedores;
+        _auditoria = auditoria;
         _logger = logger;
     }
 
@@ -34,6 +39,7 @@ public class IndexModel : PageModel
         return await CambiarEstadoAsync(
             id,
             () => _proveedores.EliminarAsync(ObtenerToken(), id),
+            AuditoriaApi.Eliminar,
             "Proveedor dado de baja correctamente.",
             "No se pudo dar de baja el proveedor.");
     }
@@ -43,6 +49,7 @@ public class IndexModel : PageModel
         return await CambiarEstadoAsync(
             id,
             () => _proveedores.ReactivarAsync(ObtenerToken(), id),
+            AuditoriaApi.Actualizar,
             "Proveedor reactivado correctamente.",
             "No se pudo reactivar el proveedor.");
     }
@@ -50,12 +57,15 @@ public class IndexModel : PageModel
     private async Task<IActionResult> CambiarEstadoAsync(
         int id,
         Func<Task<RespuestaApi<object>>> operacion,
+        string operacionAuditoria,
         string mensajePorDefecto,
         string mensajeError)
     {
+        bool exitoso = false;
         try
         {
             var respuesta = await operacion();
+            exitoso = respuesta.Exitoso;
             if (respuesta.Exitoso)
             {
                 TempData["Mensaje"] = string.IsNullOrWhiteSpace(respuesta.Mensaje)
@@ -72,6 +82,12 @@ public class IndexModel : PageModel
             _logger.LogError(ex, "Error inesperado al cambiar el estado del proveedor {ProveedorId}.", id);
             TempData["MensajeError"] = "Ocurrió un error inesperado al cambiar el estado del proveedor.";
         }
+
+        await _auditoria.RegistrarAsync(
+            operacionAuditoria,
+            AuditoriaApi.EntidadProveedor,
+            id,
+            exitoso);
 
         return RedirectToPage(new { orden = NormalizarOrden(Orden) });
     }
