@@ -1,0 +1,216 @@
+@page
+@model FERRETERIA__Joel.Pages.CambiarContrasenaModel
+@{
+    ViewData["Title"] = "Cambiar contraseña";
+    ViewData["ActiveMenu"] = "";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/productos.css" asp-append-version="true" />
+}
+
+<div class="fj-container fj-page-products">
+    <section class="fj-page-head">
+        <p class="fj-eyebrow">Cuenta · Seguridad</p>
+        <h1>Cambiar contraseña</h1>
+        <p class="fj-page-sub">Ingrese su contraseña actual y defina una nueva. Al guardar, su sesión actual se mantiene activa y las demás sesiones abiertas se cierran.</p>
+    </section>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Mensaje))
+    {
+        <div class="fj-alert" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+            <span>@Model.Mensaje</span>
+        </div>
+    }
+
+    <form method="post" class="fj-card fj-form" novalidate>
+        <div class="fj-form-grid">
+            <div class="fj-form-field fj-form-field--full @(Model.ErroresCampo.ContainsKey("ContrasenaActual") ? "fj-form-field-error" : "")">
+                <label class="fj-form-label" asp-for="Solicitud.ContrasenaActual">Contraseña actual</label>
+                <div class="fj-password">
+                    <input class="fj-input" asp-for="Solicitud.ContrasenaActual" type="password" maxlength="64" autocomplete="current-password" required data-fj-contra-actual="true" />
+                    <button type="button" class="fj-password-toggle" data-fj-toggle-password aria-label="Mostrar contraseña" aria-pressed="false" tabindex="-1">
+                        <svg class="fj-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>
+                        <svg class="fj-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" /><line x1="1" y1="1" x2="23" y2="23" /></svg>
+                    </button>
+                </div>
+                @if (Model.ErroresCampo.TryGetValue("ContrasenaActual", out var errorActual))
+                {
+                    <p class="fj-form-error" role="alert">@errorActual</p>
+                }
+                <p class="fj-form-hint" data-fj-verify-status role="status" aria-live="polite"></p>
+            </div>
+
+            <div class="fj-form-field fj-form-field--full @(Model.ErroresCampo.ContainsKey("ContrasenaNueva") ? "fj-form-field-error" : "")">
+                <label class="fj-form-label" asp-for="Solicitud.ContrasenaNueva">Nueva contraseña</label>
+                <div class="fj-password">
+                    <input class="fj-input" asp-for="Solicitud.ContrasenaNueva" type="password" maxlength="64" autocomplete="new-password" required data-fj-contrasena-nueva="true" disabled />
+                    <button type="button" class="fj-password-toggle" data-fj-toggle-password aria-label="Mostrar contraseña" aria-pressed="false" tabindex="-1">
+                        <svg class="fj-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>
+                        <svg class="fj-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" /><line x1="1" y1="1" x2="23" y2="23" /></svg>
+                    </button>
+                </div>
+                <span class="fj-form-hint">Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo. Debe ser distinta de la actual.</span>
+                <span class="fj-form-hint">La nueva contraseña se usará en sus próximos inicios de sesión.</span>
+                @if (Model.ErroresCampo.TryGetValue("ContrasenaNueva", out var errorNueva))
+                {
+                    <p class="fj-form-error" role="alert">@errorNueva</p>
+                }
+            </div>
+
+            <div class="fj-form-field fj-form-field--full @(Model.ErroresCampo.ContainsKey("ConfirmarContrasena") ? "fj-form-field-error" : "")">
+                <label class="fj-form-label" asp-for="Solicitud.ConfirmarContrasena">Confirmar nueva contraseña</label>
+                <div class="fj-password">
+                    <input class="fj-input" asp-for="Solicitud.ConfirmarContrasena" type="password" maxlength="64" autocomplete="new-password" required data-fj-confirmar-contrasena="true" disabled />
+                    <button type="button" class="fj-password-toggle" data-fj-toggle-password aria-label="Mostrar contraseña" aria-pressed="false" tabindex="-1">
+                        <svg class="fj-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>
+                        <svg class="fj-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" /><line x1="1" y1="1" x2="23" y2="23" /></svg>
+                    </button>
+                </div>
+                @if (Model.ErroresCampo.TryGetValue("ConfirmarContrasena", out var errorConfirmar))
+                {
+                    <p class="fj-form-error" role="alert">@errorConfirmar</p>
+                }
+            </div>
+        </div>
+
+        <div class="fj-form-actions">
+            <a asp-page="/Perfil" class="fj-btn fj-btn-ghost">Volver a mi perfil</a>
+            <button type="submit" class="fj-btn fj-btn-primary">Actualizar contraseña</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var actual = document.querySelector('[data-fj-contra-actual]');
+            var nueva = document.querySelector('[data-fj-contrasena-nueva]');
+            var confirmar = document.querySelector('[data-fj-confirmar-contrasena]');
+            var estado = document.querySelector('[data-fj-verify-status]');
+            var form = actual ? actual.closest('form') : null;
+
+            if (!actual || !nueva || !confirmar || !form) {
+                return;
+            }
+
+            var token = form.querySelector('input[name="__RequestVerificationToken"]');
+            var verificada = false;
+            var temporizador = null;
+            var ultimaVerificada = '';
+            var solicitud = 0;
+
+            function bloquear() {
+                verificada = false;
+                nueva.disabled = true;
+                confirmar.disabled = true;
+                nueva.value = '';
+                confirmar.value = '';
+            }
+
+            function mostrar(texto, esError) {
+                if (!estado) {
+                    return;
+                }
+                estado.textContent = texto || '';
+                estado.classList.toggle('fj-form-error', !!esError);
+                estado.classList.toggle('fj-form-hint', !esError);
+            }
+
+            function desbloquear() {
+                verificada = true;
+                nueva.disabled = false;
+                confirmar.disabled = false;
+            }
+
+            async function verificar() {
+                var valor = actual.value;
+
+                if (!valor) {
+                    bloquear();
+                    mostrar('', false);
+                    ultimaVerificada = '';
+                    return;
+                }
+
+                if (verificada && valor === ultimaVerificada) {
+                    return;
+                }
+
+                var numero = ++solicitud;
+                mostrar('Verificando contraseña…', false);
+
+                try {
+                    var cuerpo = new FormData();
+                    cuerpo.append('contrasenaActual', valor);
+                    if (token) {
+                        cuerpo.append(token.name, token.value);
+                    }
+
+                    var respuesta = await fetch('?handler=Verificar', {
+                        method: 'POST',
+                        body: cuerpo,
+                        headers: token
+                            ? { 'RequestVerificationToken': token.value }
+                            : {}
+                    });
+
+                    var datos = await respuesta.json();
+
+                    if (numero !== solicitud) {
+                        return;
+                    }
+
+                    if (datos && datos.exitoso) {
+                        ultimaVerificada = valor;
+                        desbloquear();
+                        mostrar(datos.mensaje || 'Contraseña actual verificada.', false);
+                    } else {
+                        ultimaVerificada = '';
+                        bloquear();
+                        mostrar(
+                            (datos && datos.mensaje) || 'La contraseña actual no es correcta.',
+                            true);
+                    }
+                } catch (error) {
+                    if (numero !== solicitud) {
+                        return;
+                    }
+                    ultimaVerificada = '';
+                    bloquear();
+                    mostrar('No se pudo verificar la contraseña. Inténtelo nuevamente.', true);
+                }
+            }
+
+            actual.addEventListener('input', function () {
+                if (verificada && actual.value !== ultimaVerificada) {
+                    bloquear();
+                    mostrar('', false);
+                }
+
+                if (temporizador) {
+                    clearTimeout(temporizador);
+                }
+
+                // Verifica aproximadamente un segundo después de que el usuario
+                // deja de escribir.
+                temporizador = setTimeout(verificar, 1000);
+            });
+
+            actual.addEventListener('blur', function () {
+                if (temporizador) {
+                    clearTimeout(temporizador);
+                }
+                verificar();
+            });
+
+            form.addEventListener('submit', function (evento) {
+                if (!verificada) {
+                    evento.preventDefault();
+                    mostrar('Verifique primero su contraseña actual.', true);
+                    actual.focus();
+                }
+            });
+        })();
+    </script>
+}

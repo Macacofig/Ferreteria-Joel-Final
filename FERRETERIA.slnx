@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="ApiGateway/ApiGateway.csproj" />
+  <Project Path="FERRETERIA_WEB/FERRETERIA_WEB.csproj" />
+  <Project Path="MicroServicioClientes/MicroServicioClientes.csproj" />
+  <Project Path="MicroServicioProductos/MicroServicioProductos.csproj" />
+  <Project Path="MicroServicioProveedores/MicroServicioProveedores.csproj" />
+  <Project Path="MicroServicioReportes/MicroServicioReportes.csproj" />
+  <Project Path="MicroServicioUsuarios/MicroServicioUsuarios.csproj" />
+  <Project Path="MicroServicioVentas/MicroServicioVentas.csproj" />
+</Solution>
