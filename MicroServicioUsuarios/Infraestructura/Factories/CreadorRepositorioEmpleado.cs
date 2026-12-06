@@ -4,18 +4,18 @@ using FERRETERIA__Joel.Infraestructura.Repositorios;
 
 namespace FERRETERIA__Joel.Infraestructura.Factories
 {
-    public class BitacoraRepositoryCreator : RepositoryCreator<IRepositoryBitacora>
+    public class CreadorRepositorioEmpleado : CreadorRepositorio<IRepositoryEmpleado>
     {
         private readonly IDbConnectionFactory _connectionFactory;
 
-        public BitacoraRepositoryCreator(IDbConnectionFactory connectionFactory)
+        public CreadorRepositorioEmpleado(IDbConnectionFactory connectionFactory)
         {
             _connectionFactory = connectionFactory;
         }
 
-        public override IRepositoryBitacora CreateRepository()
+        public override IRepositoryEmpleado CrearRepositorio()
         {
-            return new MySqlBitacoraRepository(_connectionFactory);
+            return new MySqlEmpleadoRepository(_connectionFactory);
         }
     }
 }

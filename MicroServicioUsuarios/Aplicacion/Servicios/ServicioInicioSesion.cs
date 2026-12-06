@@ -35,13 +35,13 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
         private const string MensajePendienteActivacion =
             "La cuenta aún no está activada. Revise el enlace enviado a su correo.";
 
-        private readonly RepositoryCreator<IRepositoryEmpleado> _creadorRepositorio;
+        private readonly CreadorRepositorio<IRepositoryEmpleado> _creadorRepositorio;
         private readonly IProveedorIdentidad _identidad;
         private readonly ICredencialesValidaciones _credenciales;
         private IRepositoryEmpleado? _repositorio;
 
         public ServicioInicioSesion(
-            RepositoryCreator<IRepositoryEmpleado> creadorRepositorio,
+            CreadorRepositorio<IRepositoryEmpleado> creadorRepositorio,
             IProveedorIdentidad identidad,
             ICredencialesValidaciones credenciales)
         {
@@ -51,7 +51,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
         }
 
         private IRepositoryEmpleado Repositorio =>
-            _repositorio ??= _creadorRepositorio.CreateRepository();
+            _repositorio ??= _creadorRepositorio.CrearRepositorio();
 
         public async Task<ResultadoInicioSesion> IniciarAsync(
             InicioSesionSolicitud solicitud)

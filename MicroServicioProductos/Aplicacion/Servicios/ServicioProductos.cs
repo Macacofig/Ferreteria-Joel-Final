@@ -23,17 +23,17 @@ public sealed class ServicioProductos : IServicioProductos
     private readonly IUnitOfWork _unitOfWork;
 
     public ServicioProductos(
-        RepositoryCreator<IRepositoryProducto> creadorProductos,
-        RepositoryCreator<IRepositoryCategoria> creadorCategorias,
-        RepositoryCreator<IRepositoryMarca> creadorMarcas,
-        RepositoryCreator<IRepositoryHistoricoProducto> creadorHistorico,
+        CreadorRepositorio<IRepositoryProducto> creadorProductos,
+        CreadorRepositorio<IRepositoryCategoria> creadorCategorias,
+        CreadorRepositorio<IRepositoryMarca> creadorMarcas,
+        CreadorRepositorio<IRepositoryHistoricoProducto> creadorHistorico,
         IContextoUsuario contextoUsuario,
         IUnitOfWork unitOfWork)
     {
-        _productos = creadorProductos.CreateRepository();
-        _categorias = creadorCategorias.CreateRepository();
-        _marcas = creadorMarcas.CreateRepository();
-        _historico = creadorHistorico.CreateRepository();
+        _productos = creadorProductos.CrearRepositorio();
+        _categorias = creadorCategorias.CrearRepositorio();
+        _marcas = creadorMarcas.CrearRepositorio();
+        _historico = creadorHistorico.CrearRepositorio();
         _contextoUsuario = contextoUsuario;
         _unitOfWork = unitOfWork;
     }

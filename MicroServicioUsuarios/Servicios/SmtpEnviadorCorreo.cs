@@ -1,4 +1,5 @@
-﻿using FERRETERIA__Joel.Dominio.Puertos;
+﻿using System.Globalization;
+using FERRETERIA__Joel.Dominio.Puertos;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Configuration;
@@ -98,7 +99,7 @@ namespace FERRETERIA__Joel.Servicios
 
             string remitenteNombre =
                 _configuration["Smtp:RemitenteNombre"]?.Trim()
-                ?? "Ferretería Joel";
+                ?? "Ferreteria Joel";
 
             MimeMessage mensaje = new();
             mensaje.From.Add(new MailboxAddress(remitenteNombre, remitente));
@@ -109,13 +110,18 @@ namespace FERRETERIA__Joel.Servicios
             // codifican antes de insertarse en el HTML para que caracteres
             // especiales (<, >, &, comillas) no rompan el correo ni permitan
             // inyección de marcado.
+            string nombreTitulado = string.IsNullOrWhiteSpace(nombreEmpleado)
+                ? string.Empty
+                : CultureInfo.CurrentCulture.TextInfo.ToTitleCase(
+                    nombreEmpleado.Trim().ToLower());
+
             string saludoHtml = string.IsNullOrWhiteSpace(nombreEmpleado)
                 ? "Hola"
-                : $"Hola {System.Net.WebUtility.HtmlEncode(nombreEmpleado)}";
+                : $"Hola {System.Net.WebUtility.HtmlEncode(nombreTitulado)}";
 
             string saludoTexto = string.IsNullOrWhiteSpace(nombreEmpleado)
                 ? "Hola"
-                : $"Hola {nombreEmpleado}";
+                : $"Hola {nombreTitulado}";
 
             string enlaceHtml = System.Net.WebUtility.HtmlEncode(enlaceActivacion);
 

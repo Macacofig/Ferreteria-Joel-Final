@@ -9,9 +9,9 @@ public class ActualizarProveedorCasoDeUso
 {
     private readonly IRepositorioProveedores _repositorio;
 
-    public ActualizarProveedorCasoDeUso(RepositoryCreatorBase<IRepositorioProveedores> creadorRepositorio)
+    public ActualizarProveedorCasoDeUso(CreadorRepositorioBase<IRepositorioProveedores> creadorRepositorio)
     {
-        _repositorio = creadorRepositorio.CreateRepository();
+        _repositorio = creadorRepositorio.CrearRepositorio();
     }
 
     public async Task<Result<ProveedorDto>> EjecutarAsync(int id, ActualizarProveedorSolicitud solicitud, int? idEmpleado, CancellationToken ct = default)

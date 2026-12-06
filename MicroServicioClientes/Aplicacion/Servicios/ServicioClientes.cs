@@ -18,10 +18,10 @@ public sealed class ServicioClientes : IServicioClientes
     private readonly IContextoUsuario _contexto;
 
     public ServicioClientes(
-        RepositoryCreator<IClienteRepositorio> creadorRepositorio,
+        CreadorRepositorio<IClienteRepositorio> creadorRepositorio,
         IContextoUsuario contexto)
     {
-        _clientes = creadorRepositorio.CreateRepository();
+        _clientes = creadorRepositorio.CrearRepositorio();
         _contexto = contexto;
     }
 

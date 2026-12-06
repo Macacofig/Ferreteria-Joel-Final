@@ -22,7 +22,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
     /// </summary>
     public class ServicioPersonal
     {
-        private readonly RepositoryCreator<IRepositoryEmpleado> _creadorRepositorio;
+        private readonly CreadorRepositorio<IRepositoryEmpleado> _creadorRepositorio;
         private readonly IContextoUsuario _contextoUsuario;
         private readonly ServicioRegistroEmpleado _servicioActivacion;
         private readonly IProveedorIdentidad _identidad;
@@ -30,7 +30,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
         private IRepositoryEmpleado? _repositorio;
 
         public ServicioPersonal(
-            RepositoryCreator<IRepositoryEmpleado> creadorRepositorio,
+            CreadorRepositorio<IRepositoryEmpleado> creadorRepositorio,
             IContextoUsuario contextoUsuario,
             ServicioRegistroEmpleado servicioActivacion,
             IProveedorIdentidad identidad,
@@ -44,7 +44,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
         }
 
         private IRepositoryEmpleado Repositorio =>
-            _repositorio ??= _creadorRepositorio.CreateRepository();
+            _repositorio ??= _creadorRepositorio.CrearRepositorio();
 
         /// <summary>
         /// Lista el personal con la proyección sin credenciales: la contraseña

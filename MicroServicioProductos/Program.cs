@@ -33,14 +33,14 @@ builder.Services.AddScoped<IMySqlUnitOfWork, MySqlUnitOfWork>();
 builder.Services.AddScoped<IUnitOfWork>(proveedor =>
     proveedor.GetRequiredService<IMySqlUnitOfWork>());
 
-builder.Services.AddScoped<RepositoryCreator<IRepositoryProducto>,
-    ProductoRepositoryCreator>();
-builder.Services.AddScoped<RepositoryCreator<IRepositoryCategoria>,
-    CategoriaRepositoryCreator>();
-builder.Services.AddScoped<RepositoryCreator<IRepositoryMarca>,
-    MarcaRepositoryCreator>();
-builder.Services.AddScoped<RepositoryCreator<IRepositoryHistoricoProducto>,
-    HistoricoProductoRepositoryCreator>();
+builder.Services.AddScoped<CreadorRepositorio<IRepositoryProducto>,
+    CreadorRepositorioProducto>();
+builder.Services.AddScoped<CreadorRepositorio<IRepositoryCategoria>,
+    CreadorRepositorioCategoria>();
+builder.Services.AddScoped<CreadorRepositorio<IRepositoryMarca>,
+    CreadorRepositorioMarca>();
+builder.Services.AddScoped<CreadorRepositorio<IRepositoryHistoricoProducto>,
+    CreadorRepositorioHistoricoProducto>();
 
 // Puertos de entrada: cada controlador depende solo de su propio servicio.
 builder.Services.AddScoped<IServicioProductos, ServicioProductos>();

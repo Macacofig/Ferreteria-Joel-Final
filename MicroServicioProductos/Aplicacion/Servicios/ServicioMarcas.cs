@@ -15,10 +15,10 @@ public sealed class ServicioMarcas : IServicioMarcas
     private readonly IContextoUsuario _contextoUsuario;
 
     public ServicioMarcas(
-        RepositoryCreator<IRepositoryMarca> creadorMarcas,
+        CreadorRepositorio<IRepositoryMarca> creadorMarcas,
         IContextoUsuario contextoUsuario)
     {
-        _marcas = creadorMarcas.CreateRepository();
+        _marcas = creadorMarcas.CrearRepositorio();
         _contextoUsuario = contextoUsuario;
     }
 

@@ -13,11 +13,11 @@ public sealed class ServicioHistoricoProducto : IServicioHistoricoProducto
     private readonly IRepositoryHistoricoProducto _historico;
 
     public ServicioHistoricoProducto(
-        RepositoryCreator<IRepositoryProducto> creadorProductos,
-        RepositoryCreator<IRepositoryHistoricoProducto> creadorHistorico)
+        CreadorRepositorio<IRepositoryProducto> creadorProductos,
+        CreadorRepositorio<IRepositoryHistoricoProducto> creadorHistorico)
     {
-        _productos = creadorProductos.CreateRepository();
-        _historico = creadorHistorico.CreateRepository();
+        _productos = creadorProductos.CrearRepositorio();
+        _historico = creadorHistorico.CrearRepositorio();
     }
 
     public async Task<Result<IReadOnlyList<HistoricoProducto>>> ListarPorProductoAsync(

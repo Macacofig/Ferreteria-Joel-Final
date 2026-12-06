@@ -5,16 +5,16 @@ using MicroServicioProductos.Infraestructura.Repositorios;
 namespace MicroServicioProductos.Infraestructura.Factories;
 
 /// <summary>Creador concreto del repositorio de productos (tabla producto).</summary>
-public sealed class ProductoRepositoryCreator
-    : RepositoryCreator<IRepositoryProducto>
+public sealed class CreadorRepositorioProducto
+    : CreadorRepositorio<IRepositoryProducto>
 {
     private readonly IMySqlUnitOfWork _unidad;
 
-    public ProductoRepositoryCreator(IMySqlUnitOfWork unidad)
+    public CreadorRepositorioProducto(IMySqlUnitOfWork unidad)
     {
         _unidad = unidad;
     }
 
-    public override IRepositoryProducto CreateRepository() =>
+    public override IRepositoryProducto CrearRepositorio() =>
         new MySqlProductoRepository(_unidad);
 }

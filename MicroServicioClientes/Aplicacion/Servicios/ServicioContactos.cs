@@ -23,12 +23,12 @@ public sealed class ServicioContactos : IServicioContactos
     private readonly IContextoUsuario _contexto;
 
     public ServicioContactos(
-        RepositoryCreator<IClienteRepositorio> creadorClientes,
-        RepositoryCreator<IClienteContactoRepositorio> creadorContactos,
+        CreadorRepositorio<IClienteRepositorio> creadorClientes,
+        CreadorRepositorio<IClienteContactoRepositorio> creadorContactos,
         IContextoUsuario contexto)
     {
-        _clientes = creadorClientes.CreateRepository();
-        _contactos = creadorContactos.CreateRepository();
+        _clientes = creadorClientes.CrearRepositorio();
+        _contactos = creadorContactos.CrearRepositorio();
         _contexto = contexto;
     }
 

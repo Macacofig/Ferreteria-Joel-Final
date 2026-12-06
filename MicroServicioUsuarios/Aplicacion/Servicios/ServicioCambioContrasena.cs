@@ -35,7 +35,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
         private static readonly string MensajePolitica =
             "La nueva contraseña debe tener entre 8 y 64 caracteres e incluir al menos una mayúscula, una minúscula, un número y un símbolo.";
 
-        private readonly RepositoryCreator<IRepositoryEmpleado> _creadorRepositorio;
+        private readonly CreadorRepositorio<IRepositoryEmpleado> _creadorRepositorio;
         private readonly IHasheadorContrasena _hasheador;
         private readonly IProveedorIdentidad _identidad;
         private readonly ICredencialesValidaciones _validaciones;
@@ -44,7 +44,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
         private IRepositoryEmpleado? _repositorio;
 
         public ServicioCambioContrasena(
-            RepositoryCreator<IRepositoryEmpleado> creadorRepositorio,
+            CreadorRepositorio<IRepositoryEmpleado> creadorRepositorio,
             IHasheadorContrasena hasheador,
             IProveedorIdentidad identidad,
             ICredencialesValidaciones validaciones,
@@ -60,7 +60,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
         }
 
         private IRepositoryEmpleado Repositorio =>
-            _repositorio ??= _creadorRepositorio.CreateRepository();
+            _repositorio ??= _creadorRepositorio.CrearRepositorio();
 
         /// <summary>
         /// Verifica únicamente la contraseña actual del empleado autenticado.

@@ -23,7 +23,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
 
         private const int MaximoSufijoNombreUsuario = 9999;
 
-        private readonly RepositoryCreator<IRepositoryEmpleado> _creadorRepositorio;
+        private readonly CreadorRepositorio<IRepositoryEmpleado> _creadorRepositorio;
         private readonly RegistroCredencialesValidador _validador;
         private readonly IEnviadorCorreo _enviadorCorreo;
         private readonly IConstructorEnlaceActivacion _constructorEnlace;
@@ -31,7 +31,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
         private IRepositoryEmpleado? _repositorio;
 
         public ServicioRegistroEmpleado(
-            RepositoryCreator<IRepositoryEmpleado> creadorRepositorio,
+            CreadorRepositorio<IRepositoryEmpleado> creadorRepositorio,
             RegistroCredencialesValidador validador,
             IEnviadorCorreo enviadorCorreo,
             IConstructorEnlaceActivacion constructorEnlace,
@@ -45,7 +45,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
         }
 
         private IRepositoryEmpleado Repositorio =>
-            _repositorio ??= _creadorRepositorio.CreateRepository();
+            _repositorio ??= _creadorRepositorio.CrearRepositorio();
 
         public async Task<ResultadoRegistro> RegistrarAsync(
             IRegistroCredenciales solicitud)
