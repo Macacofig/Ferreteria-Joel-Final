@@ -35,8 +35,8 @@ builder.Services.AddSingleton<IDbConnectionFactory, MySqlConnectionFactory>();
 // Repositorios: patrón Factory Method. Los servicios reciben creadores y
 // piden el repositorio concreto a través del contrato del dominio; nunca
 // conocen las clases MySql*.
-builder.Services.AddScoped<RepositoryCreator<IRepositoryEmpleado>, EmpleadoRepositoryCreator>();
-builder.Services.AddScoped<RepositoryCreator<IRepositoryBitacora>, BitacoraRepositoryCreator>();
+builder.Services.AddScoped<CreadorRepositorio<IRepositoryEmpleado>, CreadorRepositorioEmpleado>();
+builder.Services.AddScoped<CreadorRepositorio<IRepositoryBitacora>, CreadorRepositorioBitacora>();
 
 // ---------------------------------------------------------------------------
 // Proveedor de identidad: Keycloak. Emite los JWT y guarda las credenciales;
@@ -230,9 +230,9 @@ builder.Services
             {
                 var creador = contexto.HttpContext.RequestServices
                     .GetRequiredService<
-                        RepositoryCreator<IRepositoryEmpleado>>();
+                        CreadorRepositorio<IRepositoryEmpleado>>();
 
-                var repositorio = creador.CreateRepository();
+                var repositorio = creador.CrearRepositorio();
 
                 FERRETERIA__Joel.Dominio.Entidades.Empleado? empleado =
                     await repositorio

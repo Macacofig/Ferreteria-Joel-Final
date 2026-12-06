@@ -5,18 +5,18 @@ using MicroServicioClientes.Infraestructura.Repositorios;
 namespace MicroServicioClientes.Infraestructura.Factories;
 
 /// <summary>
-/// Patrón Factory Method (Concrete Creator): fabrica el repositorio de
+/// Patrón Método de Fábrica (Creador Concreto): fabrica el repositorio de
 /// contactos sobre PostgreSQL. Es el único lugar que conoce la clase concreta.
 /// </summary>
-public sealed class ClienteContactoRepositoryCreator : RepositoryCreator<IClienteContactoRepositorio>
+public sealed class CreadorRepositorioContacto : CreadorRepositorio<IClienteContactoRepositorio>
 {
     private readonly IFabricaConexion _fabricaConexion;
 
-    public ClienteContactoRepositoryCreator(IFabricaConexion fabricaConexion)
+    public CreadorRepositorioContacto(IFabricaConexion fabricaConexion)
     {
         _fabricaConexion = fabricaConexion;
     }
 
-    public override IClienteContactoRepositorio CreateRepository()
+    public override IClienteContactoRepositorio CrearRepositorio()
         => new PostgresClienteContactoRepositorio(_fabricaConexion);
 }

@@ -9,9 +9,9 @@ public class CrearProveedorCasoDeUso
 {
     private readonly IRepositorioProveedores _repositorio;
 
-    public CrearProveedorCasoDeUso(RepositoryCreatorBase<IRepositorioProveedores> creadorRepositorio)
+    public CrearProveedorCasoDeUso(CreadorRepositorioBase<IRepositorioProveedores> creadorRepositorio)
     {
-        _repositorio = creadorRepositorio.CreateRepository();
+        _repositorio = creadorRepositorio.CrearRepositorio();
     }
 
     public async Task<Result<ProveedorDto>> EjecutarAsync(CrearProveedorSolicitud solicitud, int? idEmpleado, CancellationToken ct = default)

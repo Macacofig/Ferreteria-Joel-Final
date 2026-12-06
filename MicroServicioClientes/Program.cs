@@ -16,8 +16,8 @@ builder.Services.AgregarAutenticacionKeycloak(builder.Configuration);
 
 // Adaptadores de salida (infraestructura) enlazados a los puertos del núcleo.
 builder.Services.AddSingleton<IFabricaConexion, FabricaConexionPostgres>();
-builder.Services.AddScoped<RepositoryCreator<IClienteRepositorio>, ClienteRepositoryCreator>();
-builder.Services.AddScoped<RepositoryCreator<IClienteContactoRepositorio>, ClienteContactoRepositoryCreator>();
+builder.Services.AddScoped<CreadorRepositorio<IClienteRepositorio>, CreadorRepositorioCliente>();
+builder.Services.AddScoped<CreadorRepositorio<IClienteContactoRepositorio>, CreadorRepositorioContacto>();
 builder.Services.AddScoped<IContextoUsuario, ContextoUsuarioHttp>();
 
 // Casos de uso (puertos de entrada).

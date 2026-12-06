@@ -8,9 +8,9 @@ public class ListarProveedoresCasoDeUso
 {
     private readonly IRepositorioProveedores _repositorio;
 
-    public ListarProveedoresCasoDeUso(RepositoryCreatorBase<IRepositorioProveedores> creadorRepositorio)
+    public ListarProveedoresCasoDeUso(CreadorRepositorioBase<IRepositorioProveedores> creadorRepositorio)
     {
-        _repositorio = creadorRepositorio.CreateRepository();
+        _repositorio = creadorRepositorio.CrearRepositorio();
     }
 
     public async Task<Result<IReadOnlyList<ProveedorDto>>> EjecutarAsync(string? orden, CancellationToken ct = default)

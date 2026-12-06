@@ -11,9 +11,9 @@ public class EliminarProveedorCasoDeUso
 {
     private readonly IRepositorioProveedores _repositorio;
 
-    public EliminarProveedorCasoDeUso(RepositoryCreatorBase<IRepositorioProveedores> creadorRepositorio)
+    public EliminarProveedorCasoDeUso(CreadorRepositorioBase<IRepositorioProveedores> creadorRepositorio)
     {
-        _repositorio = creadorRepositorio.CreateRepository();
+        _repositorio = creadorRepositorio.CrearRepositorio();
     }
 
     public async Task<Result> DarDeBajaAsync(int id, int? idEmpleado, CancellationToken ct = default)

@@ -16,14 +16,14 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
     /// </summary>
     public class ServicioEdicionEmpleado
     {
-        private readonly RepositoryCreator<IRepositoryEmpleado> _creadorRepositorio;
+        private readonly CreadorRepositorio<IRepositoryEmpleado> _creadorRepositorio;
         private readonly RegistroCredencialesValidador _validador;
         private readonly IProveedorIdentidad _identidad;
         private readonly ILogger<ServicioEdicionEmpleado> _logger;
         private IRepositoryEmpleado? _repositorio;
 
         public ServicioEdicionEmpleado(
-            RepositoryCreator<IRepositoryEmpleado> creadorRepositorio,
+            CreadorRepositorio<IRepositoryEmpleado> creadorRepositorio,
             RegistroCredencialesValidador validador,
             IProveedorIdentidad identidad,
             ILogger<ServicioEdicionEmpleado> logger)
@@ -35,7 +35,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
         }
 
         private IRepositoryEmpleado Repositorio =>
-            _repositorio ??= _creadorRepositorio.CreateRepository();
+            _repositorio ??= _creadorRepositorio.CrearRepositorio();
 
         public async Task<ResultadoRegistro> ActualizarAsync(
             int idEmpleado,

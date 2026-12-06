@@ -20,17 +20,17 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
         public const string OperacionUpdate = "UPDATE";
         public const string OperacionDelete = "DELETE";
 
-        private readonly RepositoryCreator<IRepositoryBitacora> _creadorRepositorio;
+        private readonly CreadorRepositorio<IRepositoryBitacora> _creadorRepositorio;
         private IRepositoryBitacora? _repositorio;
 
         public ServicioBitacora(
-            RepositoryCreator<IRepositoryBitacora> creadorRepositorio)
+            CreadorRepositorio<IRepositoryBitacora> creadorRepositorio)
         {
             _creadorRepositorio = creadorRepositorio;
         }
 
         private IRepositoryBitacora Repositorio =>
-            _repositorio ??= _creadorRepositorio.CreateRepository();
+            _repositorio ??= _creadorRepositorio.CrearRepositorio();
 
         public async Task RegistrarLoginAsync(
             int? idUsuario,

@@ -23,7 +23,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
         private const string MensajeNoPendiente =
             "Esta cuenta ya fue activada. Puede iniciar sesión.";
 
-        private readonly RepositoryCreator<IRepositoryEmpleado> _creadorRepositorio;
+        private readonly CreadorRepositorio<IRepositoryEmpleado> _creadorRepositorio;
         private readonly IHasheadorContrasena _hasheador;
         private readonly RegistroCredencialesValidador _validador;
         private readonly IProveedorIdentidad _identidad;
@@ -31,7 +31,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
         private IRepositoryEmpleado? _repositorio;
 
         public ServicioActivacionCuenta(
-            RepositoryCreator<IRepositoryEmpleado> creadorRepositorio,
+            CreadorRepositorio<IRepositoryEmpleado> creadorRepositorio,
             IHasheadorContrasena hasheador,
             RegistroCredencialesValidador validador,
             IProveedorIdentidad identidad,
@@ -45,7 +45,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
         }
 
         private IRepositoryEmpleado Repositorio =>
-            _repositorio ??= _creadorRepositorio.CreateRepository();
+            _repositorio ??= _creadorRepositorio.CrearRepositorio();
 
         /// <summary>
         /// Comprueba el token y devuelve el nombre del empleado si el enlace

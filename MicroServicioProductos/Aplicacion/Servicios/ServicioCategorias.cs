@@ -15,10 +15,10 @@ public sealed class ServicioCategorias : IServicioCategorias
     private readonly IContextoUsuario _contextoUsuario;
 
     public ServicioCategorias(
-        RepositoryCreator<IRepositoryCategoria> creadorCategorias,
+        CreadorRepositorio<IRepositoryCategoria> creadorCategorias,
         IContextoUsuario contextoUsuario)
     {
-        _categorias = creadorCategorias.CreateRepository();
+        _categorias = creadorCategorias.CrearRepositorio();
         _contextoUsuario = contextoUsuario;
     }
 

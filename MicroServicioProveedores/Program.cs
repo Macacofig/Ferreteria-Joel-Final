@@ -37,7 +37,7 @@ builder.Services.AddSingleton<IMongoClient>(_ => new MongoClient(cadenaMongo));
 builder.Services.AddSingleton(sp => sp.GetRequiredService<IMongoClient>().GetDatabase(nombreBd));
 // Factory Method: Aplicación inyecta el creador abstracto y el creador
 // concreto (Infraestructura) es el único que referencia al repositorio Mongo.
-builder.Services.AddScoped<RepositoryCreatorBase<IRepositorioProveedores>, ProveedorRepositoryCreator>();
+builder.Services.AddScoped<CreadorRepositorioBase<IRepositorioProveedores>, CreadorRepositorioProveedor>();
 builder.Services.AddScoped<MongoInicializadorProveedores>();
 
 // ---------------------------------------------------------------------------
