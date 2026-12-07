@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
-
+using Microsoft.Extensions.DependencyInjection;
 namespace MicroServicioVentas.Infraestructura.Mensajeria;
 
 /// <summary>
@@ -104,7 +104,7 @@ public sealed class RabbitConsumidor : BackgroundService
 
         try
         {
-            using IServiceScope scope = _proveedor.CreateScope();
+            await using AsyncServiceScope scope = _proveedor.CreateAsyncScope();
 
             ISagaOrquestador orquestador =
                 scope.ServiceProvider.GetRequiredService<ISagaOrquestador>();

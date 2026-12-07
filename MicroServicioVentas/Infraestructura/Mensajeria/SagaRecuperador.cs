@@ -7,7 +7,7 @@ using MicroServicioVentas.Infraestructura.Fabricas;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-
+using Microsoft.Extensions.DependencyInjection;
 namespace MicroServicioVentas.Infraestructura.Mensajeria;
 
 /// <summary>
@@ -61,7 +61,7 @@ public sealed class SagaRecuperador : BackgroundService
 
     private async Task RecuperarAsync(CancellationToken ct)
     {
-        using IServiceScope scope = _proveedor.CreateScope();
+        await using AsyncServiceScope scope = _proveedor.CreateAsyncScope();
 
         IRepositorioSaga sagas = scope.ServiceProvider
             .GetRequiredService<CreadorRepositorio<IRepositorioSaga>>()
