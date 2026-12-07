@@ -355,6 +355,48 @@ public sealed class ServicioProductos : IServicioProductos
         }, ct);
     }
 
+    // ===================== Stock (sagas de ventas) =====================
+
+    public async Task<Result> ActualizarStockAsync(
+        int idProducto,
+        int cantidad,
+        bool sumar,
+        CancellationToken ct = default)
+    {
+        if (idProducto <= 0)
+        {
+            return Result.Fallo("El producto no es válido.");
+        }
+
+        if (cantidad <= 0)
+        {
+            return Result.Fallo("La cantidad debe ser mayor a cero.");
+        }
+
+        Producto? actual = await _productos.ObtenerPorIdAsync(idProducto, ct);
+
+        if (actual is null || actual.Estado != 1)
+        {
+            return Result.Fallo(
+                PrefijosResultado.NoEncontrado + "El producto no existe o no está activo.");
+        }
+
+        if (!sumar && actual.CantidadStock < cantidad)
+        {
+            return Result.Fallo(
+                PrefijosResultado.Conflicto +
+                $"Stock insuficiente para {actual.Nombre}: disponible {actual.CantidadStock}, solicitado {cantidad}.");
+        }
+
+        bool guardado = await _productos.ActualizarStockAsync(idProducto, cantidad, sumar, ct);
+
+        return guardado
+            ? Result.OkConMensaje(
+                sumar ? "Stock restaurado correctamente." : "Stock descontado correctamente.")
+            : Result.Fallo(
+                PrefijosResultado.NoEncontrado + "El producto no existe o no está activo.");
+    }
+
     // ===================== Transacción =====================
 
     private async Task<Result<T>> EjecutarConTransaccionAsync<T>(

@@ -40,4 +40,15 @@ public interface IServicioProductos
     Task<Result> ReactivarAsync(
         int idProducto,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Suma o resta el stock de un producto (usado por la saga de ventas).
+    /// Devuelve 409 si el producto no existe/no está activo, o si al
+    /// descontar el stock quedaría negativo.
+    /// </summary>
+    Task<Result> ActualizarStockAsync(
+        int idProducto,
+        int cantidad,
+        bool sumar,
+        CancellationToken ct = default);
 }

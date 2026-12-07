@@ -1,11 +1,11 @@
 # =============================================================================
 # FERRETERÍA JOEL — Docker Compose (3raCompetencia · EC3 Entregable Único)
 #
-# 11 componentes:
+# 16 componentes:
 #   1) MicroServicioUsuarios       (hexagonal + Result + Factory Method + Keycloak)
 #   2) mysql-usuarios              (MySQL 8 — base bdusuarios)
 #   3) keycloak                    (realm ferreteria, JWT/JWKS)
-#   4) MicroServicioProductos      (API + /index)
+#   4) MicroServicioProductos      (API + /index + consumidor de stock)
 #   5) mysql-productos             (MySQL 8 — base bdproductos)
 #   6) MicroServicioClientes       (API + /index)
 #   7) postgres-clientes           (PostgreSQL 16 — base bdclientes)
@@ -13,6 +13,11 @@
 #   9) mongo-proveedores           (MongoDB 7 — base bdproveedores)
 #  10) ApiGateway                  (YARP, valida JWT de Keycloak)
 #  11) ferreteria-web              (frontend Razor, patrón Adapter)
+#  12) MicroServicioVentas         (Clean Architecture + sagas)
+#  13) mysql-ventas                (MySQL 8 — base bdventas)
+#  14) MicroServicioReportes       (Hexagonal + comprobante/PDF)
+#  15) mysql-reportes              (MySQL 8 — base bdreportes)
+#  16) rabbitmq                    (broker de eventos ventascanal)
 #
 # Cada microservicio expone su API y un endpoint /index visible en el navegador.
 # =============================================================================
@@ -65,6 +70,76 @@ services:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
       interval: 10s
       timeout: 20s
+      retries: 10
+      start_period: 30s
+
+  # ---------------------------------------------------------------------------
+  # 13) MySQL de ventas + 15) MySQL de reportes
+  # ---------------------------------------------------------------------------
+  mysql-ventas:
+    image: mysql:8.0
+    container_name: ferreteria-mysql-ventas
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_VENTAS_ROOT_PASSWORD:?defina MYSQL_VENTAS_ROOT_PASSWORD en .env}
+      MYSQL_DATABASE: bdventas
+    ports:
+      - "${MYSQL_VENTAS_PUERTO:-3310}:3306"
+    volumes:
+      - mysql_ventas_data:/var/lib/mysql
+      - ./Scripts/03-ventas.sql:/docker-entrypoint-initdb.d/03-ventas.sql:ro
+    networks:
+      - ferreteria-net
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 20s
+      retries: 10
+      start_period: 30s
+
+  mysql-reportes:
+    image: mysql:8.0
+    container_name: ferreteria-mysql-reportes
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_REPORTES_ROOT_PASSWORD:?defina MYSQL_REPORTES_ROOT_PASSWORD en .env}
+      MYSQL_DATABASE: bdreportes
+    ports:
+      - "${MYSQL_REPORTES_PUERTO:-3309}:3306"
+    volumes:
+      - mysql_reportes_data:/var/lib/mysql
+      - ./Scripts/04-reportes.sql:/docker-entrypoint-initdb.d/04-reportes.sql:ro
+    networks:
+      - ferreteria-net
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 20s
+      retries: 10
+      start_period: 30s
+
+  # ---------------------------------------------------------------------------
+  # 16) RabbitMQ — exchange topic ventascanal y colas por microservicio.
+  #     Se usa un usuario propio porque "guest" solo conecta desde localhost.
+  # ---------------------------------------------------------------------------
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: ferreteria-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USUARIO:-ferreteria}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_CLAVE:?defina RABBITMQ_CLAVE en .env}
+    ports:
+      - "${RABBITMQ_PUERTO:-5672}:5672"
+      - "${RABBITMQ_MANAGEMENT_PUERTO:-15672}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - ferreteria-net
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
       retries: 10
       start_period: 30s
 
@@ -203,6 +278,8 @@ services:
         condition: service_healthy
       keycloak:
         condition: service_started
+      rabbitmq:
+        condition: service_healthy
     ports:
       - "${MICROSERVICIO_PRODUCTOS_PUERTO:-5071}:8080"
     environment:
@@ -211,6 +288,12 @@ services:
       - Keycloak__Authority=http://keycloak:8080/realms/ferreteria
       - Keycloak__ValidIssuers=http://keycloak:8080/realms/ferreteria,http://localhost:${KEYCLOAK_PUERTO:-8081}/realms/ferreteria
       - Keycloak__MetadataAddress=http://keycloak:8080/realms/ferreteria/.well-known/openid-configuration
+      - RabbitMq__Host=rabbitmq
+      - RabbitMq__Port=5672
+      - RabbitMq__Usuario=${RABBITMQ_USUARIO:-ferreteria}
+      - RabbitMq__Clave=${RABBITMQ_CLAVE}
+      - RabbitMq__Exchange=ventascanal
+      - RabbitMq__Cola=productoCola
     networks:
       - ferreteria-net
     healthcheck:
@@ -284,6 +367,87 @@ services:
       start_period: 30s
 
   # ---------------------------------------------------------------------------
+  # 12) MicroServicioVentas — Clean Architecture, saga orquestada y Outbox.
+  # ---------------------------------------------------------------------------
+  microservicio-ventas:
+    build:
+      context: ./MicroServicioVentas
+      dockerfile: Dockerfile
+    container_name: ferreteria-microservicio-ventas
+    restart: unless-stopped
+    depends_on:
+      mysql-ventas:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    ports:
+      - "${MICROSERVICIO_VENTAS_PUERTO:-5079}:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Docker
+      - ConnectionStrings__MySqlConnection=Server=mysql-ventas;Database=bdventas;Uid=root;Pwd=${MYSQL_VENTAS_ROOT_PASSWORD};Port=3306;
+      - Keycloak__Authority=http://keycloak:8080/realms/ferreteria
+      - Keycloak__ValidIssuers=http://keycloak:8080/realms/ferreteria,http://localhost:${KEYCLOAK_PUERTO:-8081}/realms/ferreteria
+      - Keycloak__MetadataAddress=http://keycloak:8080/realms/ferreteria/.well-known/openid-configuration
+      - Servicios__ClientesApiUrl=http://microservicio-clientes:8080
+      - Servicios__ProductosApiUrl=http://microservicio-productos:8080
+      - Servicios__ReportesApiUrl=http://microservicio-reportes:8080
+      - RabbitMq__Host=rabbitmq
+      - RabbitMq__Port=5672
+      - RabbitMq__Usuario=${RABBITMQ_USUARIO:-ferreteria}
+      - RabbitMq__Clave=${RABBITMQ_CLAVE}
+      - RabbitMq__Exchange=ventascanal
+      - RabbitMq__Cola=ventaCola
+    networks:
+      - ferreteria-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 40s
+
+  # ---------------------------------------------------------------------------
+  # 14) MicroServicioReportes — comprobante de venta (JSON + PDF).
+  # ---------------------------------------------------------------------------
+  microservicio-reportes:
+    build:
+      context: ./MicroServicioReportes
+      dockerfile: Dockerfile
+    container_name: ferreteria-microservicio-reportes
+    restart: unless-stopped
+    depends_on:
+      mysql-reportes:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    ports:
+      - "${MICROSERVICIO_REPORTES_PUERTO:-5080}:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Docker
+      - ConnectionStrings__MySqlConnection=Server=mysql-reportes;Database=bdreportes;Uid=root;Pwd=${MYSQL_REPORTES_ROOT_PASSWORD};Port=3306;
+      - Keycloak__Authority=http://keycloak:8080/realms/ferreteria
+      - Keycloak__ValidIssuers=http://keycloak:8080/realms/ferreteria,http://localhost:${KEYCLOAK_PUERTO:-8081}/realms/ferreteria
+      - Keycloak__MetadataAddress=http://keycloak:8080/realms/ferreteria/.well-known/openid-configuration
+      - RabbitMq__Host=rabbitmq
+      - RabbitMq__Port=5672
+      - RabbitMq__Usuario=${RABBITMQ_USUARIO:-ferreteria}
+      - RabbitMq__Clave=${RABBITMQ_CLAVE}
+      - RabbitMq__Exchange=ventascanal
+      - RabbitMq__Cola=reporteCola
+    networks:
+      - ferreteria-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 40s
+
+  # ---------------------------------------------------------------------------
   # 10) ApiGateway (YARP) — enruta /api/** hacia los microservicios y valida
   #     los JWT emitidos por Keycloak.
   # ---------------------------------------------------------------------------
@@ -297,6 +461,10 @@ services:
       keycloak:
         condition: service_started
       microservicio-usuarios:
+        condition: service_healthy
+      microservicio-ventas:
+        condition: service_healthy
+      microservicio-reportes:
         condition: service_healthy
     ports:
       - "${APIGATEWAY_PUERTO:-5000}:8080"
@@ -337,6 +505,8 @@ services:
       - Servicios__UsuariosApiUrl=http://apigateway:8080
       - Servicios__ProveedoresApiUrl=http://apigateway:8080
       - Servicios__ClientesApiUrl=http://apigateway:8080
+      - Servicios__VentasApiUrl=http://apigateway:8080
+      - Servicios__ReportesApiUrl=http://apigateway:8080
       - UrlProteccion__Clave=${URL_PROTECCION_CLAVE:?defina URL_PROTECCION_CLAVE en .env}
     networks:
       - ferreteria-net
@@ -352,8 +522,11 @@ services:
 volumes:
   mysql_usuarios_data:
   mysql_productos_data:
+  mysql_ventas_data:
+  mysql_reportes_data:
   postgres_clientes_data:
   mongo_proveedores_data:
+  rabbitmq_data:
   ferreteria_web_keys:
 
 networks:

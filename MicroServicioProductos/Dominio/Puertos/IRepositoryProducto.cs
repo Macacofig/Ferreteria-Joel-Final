@@ -45,4 +45,15 @@ public interface IRepositoryProducto : IGestionarRepository<Producto>
         int idProducto,
         int? usuario,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Suma o resta el stock de un producto. <c>sumar=true</c> restaura,
+    /// <c>sumar=false</c> descuenta. Devuelve false si el producto no existe
+    /// o no está activo, o si al descontar el stock quedaría negativo.
+    /// </summary>
+    Task<bool> ActualizarStockAsync(
+        int idProducto,
+        int cantidad,
+        bool sumar,
+        CancellationToken ct = default);
 }
