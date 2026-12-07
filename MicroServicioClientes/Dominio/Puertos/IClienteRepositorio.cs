@@ -13,15 +13,8 @@ public interface IClienteRepositorio : IGestionarRepository<Cliente>
 
     Task<Cliente?> ObtenerPorIdAsync(int idCliente, CancellationToken cancelacion);
 
-    /// <summary>
-    /// Indica si ya existe la combinación CI + extensión, ignorando
-    /// opcionalmente un cliente (edición). La extensión puede ser nula.
-    /// </summary>
-    Task<bool> ExisteCiAsync(
-        int ci,
-        string? extension,
-        int? excluirIdCliente,
-        CancellationToken cancelacion);
+    /// <summary>Indica si el número de CI ya existe, ignorando opcionalmente un cliente (edición).</summary>
+    Task<bool> ExisteDocumentoAsync(int ci, string? extension, int? excluirIdCliente, CancellationToken cancelacion);
 
     /// <summary>Inserta y devuelve el identificador generado.</summary>
     Task<int> InsertarAsync(Cliente cliente, int? idEmpleado, CancellationToken cancelacion);

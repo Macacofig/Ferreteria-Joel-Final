@@ -123,12 +123,9 @@ public sealed class InicializadorEsquema : IHostedService
         END
         $migracion$;
 
-        -- La CI es obligatoria; la unicidad es por (ci, extensión) para que el
-        -- mismo número pueda existir con distintas extensiones. COALESCE hace
-        -- que una extensión nula también cuente como un único valor.
         DROP INDEX IF EXISTS ux_cliente_ci;
         CREATE UNIQUE INDEX IF NOT EXISTS ux_cliente_ci_extension
-            ON cliente (ci, COALESCE(extension, ''));
+            ON cliente (ci, (COALESCE(extension, '')));
 
         -- Segunda tabla del microservicio: personas de contacto por cliente.
         CREATE TABLE IF NOT EXISTS cliente_contacto (
