@@ -18,6 +18,7 @@
 
     var urlClientes = app.getAttribute('data-url-clientes');
     var urlProductos = app.getAttribute('data-url-productos');
+    var urlCalcular = app.getAttribute('data-url-calcular');
     var urlRegistrarAjax = app.getAttribute('data-url-registrar-ajax');
     var urlVentas = app.getAttribute('data-url-ventas');
 
@@ -485,19 +486,62 @@
         quitarLinea(parseInt(boton.getAttribute('data-quitar'), 10));
     });
 
-    // ---------- Totales ----------
+    // ---------- Totales (previsualización con estrategias en servidor) ----------
 
-    function recalcularTotales() {
-        var total = lineas.reduce(function (suma, l) {
-            return suma + redondear(l.precio * l.cantidad);
-        }, 0);
-        total = redondear(total);
+    var secuenciaCalculo = 0;
 
-        // Total principal
+    function mostrarTotales(subtotal, descuento, total, detalle) {
+        var elSubtotal = document.getElementById('subtotalVenta');
+        var elDescuento = document.getElementById('descuentoVenta');
         var elTotal = document.getElementById('totalFinal');
+        var filaDescuento = document.getElementById('filaDescuento');
+        var elDetalle = document.getElementById('detalleDescuento');
+
+        if (elSubtotal) elSubtotal.textContent = dinero(subtotal);
+        if (elDescuento) elDescuento.textContent = '- ' + dinero(descuento);
         if (elTotal) elTotal.textContent = dinero(total);
 
-        return { total: total };
+        var hayDescuento = descuento > 0;
+        if (filaDescuento) filaDescuento.hidden = !hayDescuento;
+        if (elDetalle) {
+            elDetalle.hidden = !(hayDescuento && detalle);
+            elDetalle.textContent = (hayDescuento && detalle) ? detalle : '';
+        }
+    }
+
+    function recalcularTotales() {
+        var subtotal = lineas.reduce(function (suma, l) {
+            return suma + redondear(l.precio * l.cantidad);
+        }, 0);
+        subtotal = redondear(subtotal);
+
+        // Vista inmediata (sin descuento) mientras responde el servidor.
+        mostrarTotales(subtotal, 0, subtotal, '');
+
+        if (!urlCalcular || lineas.length === 0 || parseInt(clienteId.value, 10) <= 0) {
+            return { subtotal: subtotal, descuento: 0, total: subtotal, detalle: '' };
+        }
+
+        var solicitud = ++secuenciaCalculo;
+        fetch(urlCalcular, {
+            method: 'POST',
+            body: new FormData(form),
+            credentials: 'same-origin',
+            headers: { 'Accept': 'application/json' }
+        }).then(leerJson).then(function (r) {
+            if (solicitud !== secuenciaCalculo) return;
+            if (r && r.exito) {
+                mostrarTotales(
+                    Number(r.subtotal || 0),
+                    Number(r.descuento || 0),
+                    Number(r.total || 0),
+                    r.descuentoDetalle || '');
+            }
+        }).catch(function () {
+            // Si falla el cálculo, se mantiene el total local (el servidor valida al registrar).
+        });
+
+        return { subtotal: subtotal, descuento: 0, total: subtotal, detalle: '' };
     }
 
     // ---------- Botón Registrar ----------
@@ -610,9 +654,14 @@
         }
 
         var resumen = recalcularTotales();
-        abrirModal(
-            'Cliente: ' + clienteNombre.value + ' · ' + lineas.length +
-            ' producto(s). Total: ' + dinero(resumen.total) + '. ¿Registrar la venta?');
+        var msg = 'Cliente: ' + clienteNombre.value + ' · ' + lineas.length +
+            ' producto(s). Total: ' + dinero(resumen.total);
+        var elDet = document.getElementById('detalleDescuento');
+        if (elDet && !elDet.hidden && elDet.textContent) {
+            msg += ' (incluye descuento).';
+        }
+        msg += '. ¿Registrar la venta?';
+        abrirModal(msg);
     });
 
     if (botonOk) {
@@ -683,16 +732,25 @@
 
     var campoCliente = {
         Ci: 'nuevoClienteCi',
+        Extension: 'nuevoClienteExtension',
         Nombre: 'nuevoClienteNombre',
         Apellido: 'nuevoClienteApellido'
     };
     var formatoNombre = /^\p{L}[\p{L}\s.,'\-&()]*$/u;
-    var formatoCi = /^[0-9]{6,8}(-[0-9][A-Z])?$/;
+    var formatoCi = /^[0-9]{6,8}$/;
+    var formatoExtension = /^[A-Za-z]{1,2}$/;
 
     var inputCi = document.getElementById('nuevoClienteCi');
     if (inputCi) {
         inputCi.addEventListener('input', function () {
-            inputCi.value = inputCi.value.toUpperCase().replace(/[^0-9A-Z-]/g, '');
+            inputCi.value = inputCi.value.replace(/[^0-9]/g, '');
+        });
+    }
+
+    var inputExtension = document.getElementById('nuevoClienteExtension');
+    if (inputExtension) {
+        inputExtension.addEventListener('input', function () {
+            inputExtension.value = inputExtension.value.toUpperCase().replace(/[^A-Z]/g, '');
         });
     }
 
@@ -701,7 +759,9 @@
         errorCliente.replaceChildren();
         Object.keys(campoCliente).forEach(function (clave) {
             var input = document.getElementById(campoCliente[clave]);
+            if (!input) return;
             var contenedor = input.closest('.fj-form-field');
+            if (!contenedor) return;
             contenedor.classList.remove('fj-form-field-error');
             input.removeAttribute('aria-invalid');
             var aviso = contenedor.querySelector('.fj-form-error');
@@ -715,7 +775,9 @@
             var id = campoCliente[clave];
             if (!id) return;
             var input = document.getElementById(id);
+            if (!input) return;
             var contenedor = input.closest('.fj-form-field');
+            if (!contenedor) return;
             contenedor.classList.add('fj-form-field-error');
             input.setAttribute('aria-invalid', 'true');
             var aviso = crear('p', 'fj-form-error', errores[clave]);
@@ -730,22 +792,26 @@
         var errores = {};
         var nombre = datos.nombre.trim();
         var apellido = datos.apellido.trim();
-        var ci = datos.ci.replace(/\s/g, '').toUpperCase();
+        var ci = datos.ci.replace(/\s/g, '');
+        var extension = (datos.extension || '').replace(/\s/g, '').toUpperCase();
 
         if (!ci) errores.Ci = 'El CI del cliente es obligatorio.';
-        else if (!formatoCi.test(ci)) errores.Ci = 'El CI debe tener de 6 a 8 dígitos y, si tiene complemento, un guion con un dígito y una letra (ej: 1234567-1A).';
+        else if (!formatoCi.test(ci)) errores.Ci = 'El CI debe tener de 6 a 8 digitos.';
+
+        if (extension && !formatoExtension.test(extension)) {
+            errores.Extension = 'La extension debe tener 1 o 2 letras (ej: LP, CB).';
+        }
 
         if (!nombre) errores.Nombre = 'Los nombres del cliente son obligatorios.';
         else if (nombre.length > 100 || !formatoNombre.test(nombre))
-            errores.Nombre = 'Los nombres solo admiten letras y espacios (máximo 100 caracteres).';
+            errores.Nombre = 'Los nombres solo admiten letras y espacios (maximo 100 caracteres).';
 
         if (!apellido) errores.Apellido = 'Los apellidos del cliente son obligatorios.';
         else if (apellido.length > 100 || !formatoNombre.test(apellido))
-            errores.Apellido = 'Los apellidos solo admiten letras y espacios (máximo 100 caracteres).';
+            errores.Apellido = 'Los apellidos solo admiten letras y espacios (maximo 100 caracteres).';
 
         return errores;
     }
-
     if (btnNuevoCliente) {
         btnNuevoCliente.addEventListener('click', limpiarErroresCliente);
     }
@@ -758,7 +824,8 @@
             var erroresLocales = validarCliente({
                 nombre: document.getElementById('nuevoClienteNombre').value,
                 apellido: document.getElementById('nuevoClienteApellido').value,
-                ci: document.getElementById('nuevoClienteCi').value
+                ci: document.getElementById('nuevoClienteCi').value,
+                extension: document.getElementById('nuevoClienteExtension').value
             });
             if (Object.keys(erroresLocales).length > 0) {
                 mostrarErroresCampo(erroresLocales);

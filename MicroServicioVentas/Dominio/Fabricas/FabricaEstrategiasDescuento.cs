@@ -1,43 +1,6 @@
-using MicroServicioVentas.Dominio.EstrategiasDescuento;
+﻿using MicroServicioVentas.Dominio.EstrategiasDescuento;
 
 namespace MicroServicioVentas.Dominio.Fabricas;
-
-/// <summary>
-/// Producto del patrón Factory Method: cada creador concreto decide qué
-/// estrategia de descuento instanciar y con qué configuración.
-/// </summary>
-public abstract class CreadorEstrategiaDescuento
-{
-    public abstract IEstrategiaDescuento Crear();
-}
-
-/// <summary>Creador concreto de la estrategia por cantidad y precio mínimo.</summary>
-public sealed class CreadorDescuentoPorCantidad : CreadorEstrategiaDescuento
-{
-    private readonly OpcionesDescuentoCantidad _opciones;
-
-    public CreadorDescuentoPorCantidad(OpcionesDescuentoCantidad opciones)
-    {
-        _opciones = opciones;
-    }
-
-    public override IEstrategiaDescuento Crear() =>
-        new DescuentoPorCantidadYPrecio(_opciones);
-}
-
-/// <summary>Creador concreto de la estrategia por marcas participantes.</summary>
-public sealed class CreadorDescuentoPorMarcas : CreadorEstrategiaDescuento
-{
-    private readonly OpcionesDescuentoMarcas _opciones;
-
-    public CreadorDescuentoPorMarcas(OpcionesDescuentoMarcas opciones)
-    {
-        _opciones = opciones;
-    }
-
-    public override IEstrategiaDescuento Crear() =>
-        new DescuentoPorMarcas(_opciones);
-}
 
 /// <summary>
 /// Fábrica central de estrategias. La fachada de ventas nunca conoce las

@@ -97,14 +97,16 @@ public sealed class ServicioVentas : IServicioVentas
         if (comprobante is not null)
         {
             // La factura de Reportes es la foto del momento de la venta. Si la
-            // venta fue anulada después, la vista previa debe reflejar el estado
-            // actual (Anulada, motivo, fecha y empleado que anuló).
+            // venta fue anulada después, la vista previa debe reflejar el estado actual.
             if (venta is not null && !EstadosVenta.EstaVigente(venta.EstadoVenta))
             {
                 IReadOnlyList<DetalleVenta> detalles =
                     await ventas.ObtenerDetallesAsync(idVenta, ct);
 
-                return Result.Ok(ConstruirComprobante(venta, detalles));
+                ComprobanteVentaDto actualizado = ConstruirComprobante(venta, detalles);
+                // Mejor esfuerzo: sincronizar el comprobante anulado en Reportes.
+                await _reportes.GuardarComprobanteAsync(actualizado, token, ct);
+                return Result.Ok(actualizado);
             }
 
             return Result.Ok(comprobante);
@@ -120,7 +122,10 @@ public sealed class ServicioVentas : IServicioVentas
         IReadOnlyList<DetalleVenta> lineas =
             await ventas.ObtenerDetallesAsync(idVenta, ct);
 
-        return Result.Ok(ConstruirComprobante(venta, lineas));
+        ComprobanteVentaDto respaldo = ConstruirComprobante(venta, lineas);
+        // Si el evento asíncrono no creó el comprobante, lo registramos bajo demanda.
+        await _reportes.GuardarComprobanteAsync(respaldo, token, ct);
+        return Result.Ok(respaldo);
     }
 
     public async Task<Result<byte[]>> ObtenerComprobantePdfAsync(
@@ -133,6 +138,17 @@ public sealed class ServicioVentas : IServicioVentas
 
         if (pdf is null || pdf.Length == 0)
         {
+            // Respaldo: crear/actualizar comprobante desde Ventas y reintentar PDF.
+            Result<ComprobanteVentaDto> comprobante = await ObtenerComprobanteAsync(idVenta, token, ct);
+            if (!comprobante.EsFallo && comprobante.Valor is not null)
+            {
+                await _reportes.GuardarComprobanteAsync(comprobante.Valor, token, ct);
+                pdf = await _reportes.ObtenerComprobantePdfAsync(idVenta, token, ct);
+            }
+        }
+
+        if (pdf is null || pdf.Length == 0)
+        {
             return Result.Fallo<byte[]>(
                 "El comprobante todavía no está disponible en el servicio de reportes.",
                 TipoError.NoEncontrado);
@@ -140,7 +156,6 @@ public sealed class ServicioVentas : IServicioVentas
 
         return Result.Ok(pdf);
     }
-
     public static ComprobanteVentaDto ConstruirComprobante(
         Venta venta,
         IReadOnlyList<DetalleVenta> detalles) => new()

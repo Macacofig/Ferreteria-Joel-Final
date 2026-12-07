@@ -79,23 +79,49 @@ public sealed class ProductosConsultaHttp : IProductosConsulta
         string? token,
         CancellationToken ct = default)
     {
-        Result<RespuestaProducto> respuesta =
-            await EnviarAsync<RespuestaProducto>(
-                HttpMethod.Get,
-                $"api/productos/{idProducto}",
-                token,
-                null,
-                ct);
+        // El endpoint GET /api/productos/{id} devuelve el DTO del producto
+        // directamente (sin envoltorio), a diferencia de buscar/catálogo.
+        using HttpRequestMessage peticion = new(
+            HttpMethod.Get, $"api/productos/{idProducto}");
 
-        if (respuesta.EsFallo)
+        if (!string.IsNullOrWhiteSpace(token))
         {
-            return Result.Fallo<ProductoConsulta>(
-                respuesta.Error, respuesta.TipoError);
+            peticion.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", token);
         }
 
-        ProductoApiIntegracion? producto = respuesta.Valor?.Producto;
+        using HttpResponseMessage respuesta =
+            await _http.SendAsync(peticion, ct);
 
-        return producto is null
+        string texto = await respuesta.Content.ReadAsStringAsync(ct);
+
+        if (respuesta.StatusCode == HttpStatusCode.NotFound)
+        {
+            return Result.Fallo<ProductoConsulta>(
+                LeerMensaje(texto) ?? "El producto no existe.",
+                TipoError.NoEncontrado);
+        }
+
+        if (!respuesta.IsSuccessStatusCode)
+        {
+            return Result.Fallo<ProductoConsulta>(
+                LeerMensaje(texto) ?? "El servicio de productos no está disponible.",
+                respuesta.StatusCode is HttpStatusCode.BadRequest
+                    or HttpStatusCode.Conflict
+                    ? TipoError.Validacion
+                    : TipoError.Comunicacion);
+        }
+
+        ProductoApiIntegracion? producto = Deserializar<ProductoApiIntegracion>(texto);
+
+        // Compatibilidad por si la respuesta viniera envuelta.
+        if (producto is null || producto.IdResuelto <= 0)
+        {
+            RespuestaProducto? envuelta = Deserializar<RespuestaProducto>(texto);
+            producto = envuelta?.Producto;
+        }
+
+        return producto is null || producto.IdResuelto <= 0
             ? Result.Fallo<ProductoConsulta>(
                 "El producto no existe.", TipoError.NoEncontrado)
             : Result.Ok(AModelo(producto));
@@ -155,15 +181,15 @@ public sealed class ProductosConsultaHttp : IProductosConsulta
 
     private static ProductoConsulta AModelo(ProductoApiIntegracion producto) => new()
     {
-        IdProducto = producto.IdProducto,
+        IdProducto = producto.IdResuelto,
         Codigo = producto.Codigo,
         Nombre = producto.Nombre,
         Descripcion = producto.Descripcion,
-        Marca = producto.MarcaNombre,
-        Categoria = producto.CategoriaNombre,
-        UnidadMedida = producto.UnidadMedida,
-        PrecioVenta = producto.PrecioVenta,
-        CantidadStock = producto.CantidadStock,
+        Marca = producto.MarcaResuelta,
+        Categoria = producto.CategoriaResuelta,
+        UnidadMedida = producto.UnidadResuelta,
+        PrecioVenta = producto.PrecioResuelto,
+        CantidadStock = producto.StockResuelto,
         Estado = producto.Estado
     };
 

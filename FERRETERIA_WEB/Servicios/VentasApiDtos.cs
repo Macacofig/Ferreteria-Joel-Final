@@ -161,6 +161,25 @@ namespace FERRETERIA__Joel.Servicios
         public Dictionary<string, string> Errores { get; set; } = new();
     }
 
+    public class CalculoVentaApi
+    {
+        public bool Exito { get; set; }
+
+        public string Mensaje { get; set; } = string.Empty;
+
+        public decimal Subtotal { get; set; }
+
+        public decimal Descuento { get; set; }
+
+        public decimal Total { get; set; }
+
+        public string? DescuentoDetalle { get; set; }
+
+        public List<LineaDetalleApi> Detalles { get; set; } = new();
+
+        public Dictionary<string, string> Errores { get; set; } = new();
+    }
+
     public class RegistrarVentaApi
     {
         public int IdCliente { get; set; }
@@ -174,7 +193,9 @@ namespace FERRETERIA__Joel.Servicios
 
     public class CrearClienteApi
     {
-        public string? Ci { get; set; }
+        public int? Ci { get; set; }
+
+        public string? Extension { get; set; }
 
         public string? Nombre { get; set; }
 

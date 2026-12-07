@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Text.Json;
 using MicroServicioReportes.Aplicacion.Modelos;
 using MicroServicioReportes.Aplicacion.Puertos;
@@ -12,7 +12,7 @@ namespace MicroServicioReportes.Infraestructura.Mensajeria;
 
 /// <summary>
 /// Consumidor de la cola de reportes. Escucha <c>venta.completada</c> y genera
-/// automáticamente el comprobante de la venta.
+/// automaticamente el comprobante de la venta.
 /// </summary>
 public sealed class RabbitConsumidor : BackgroundService
 {
@@ -39,77 +39,112 @@ public sealed class RabbitConsumidor : BackgroundService
     {
         _logger.LogInformation("Reportes: iniciando consumidor de RabbitMQ...");
 
-        await using IChannel canal =
-            await _conexion.CrearCanalConsumoAsync(stoppingToken);
-
-        AsyncEventingBasicConsumer consumidor = new(canal);
-        consumidor.ReceivedAsync += async (_, ea) =>
+        while (!stoppingToken.IsCancellationRequested)
         {
-            string mensaje = Encoding.UTF8.GetString(ea.Body.ToArray());
-
             try
             {
-                EventoVentaFinalizada evento =
-                    JsonSerializer.Deserialize<EventoVentaFinalizada>(
-                        mensaje, OpcionesJson)!;
+                await using IChannel canal =
+                    await _conexion.CrearCanalConsumoAsync(stoppingToken);
 
-                if (evento.TipoEvento != EventoVentaCompletada)
+                AsyncEventingBasicConsumer consumidor = new(canal);
+                consumidor.ReceivedAsync += async (_, ea) =>
                 {
-                    await canal.BasicAckAsync(ea.DeliveryTag, false, stoppingToken);
-                    return;
-                }
+                    string mensaje = Encoding.UTF8.GetString(ea.Body.ToArray());
 
-                ComprobanteVentaData? comprobante =
-                    JsonSerializer.Deserialize<ComprobanteVentaData>(
-                        evento.ComprobanteJson, OpcionesJson);
+                    try
+                    {
+                        EventoVentaFinalizada? evento =
+                            JsonSerializer.Deserialize<EventoVentaFinalizada>(
+                                mensaje, OpcionesJson);
 
-                if (comprobante is null)
-                {
-                    _logger.LogWarning(
-                        "Reportes: venta {IdVenta} sin comprobante válido.", evento.IdVenta);
-                    await canal.BasicAckAsync(ea.DeliveryTag, false, stoppingToken);
-                    return;
-                }
+                        if (evento is null || evento.TipoEvento != EventoVentaCompletada)
+                        {
+                            await canal.BasicAckAsync(ea.DeliveryTag, false, stoppingToken);
+                            return;
+                        }
 
-                using IServiceScope scope = _proveedor.CreateScope();
-                IFacturaService servicio =
-                    scope.ServiceProvider.GetRequiredService<IFacturaService>();
+                        ComprobanteVentaData? comprobante =
+                            JsonSerializer.Deserialize<ComprobanteVentaData>(
+                                evento.ComprobanteJson, OpcionesJson);
 
-                string usuario = string.IsNullOrWhiteSpace(comprobante.NombreEmpleadoResponsable)
-                    ? "Sistema de ventas"
-                    : comprobante.NombreEmpleadoResponsable;
+                        if (comprobante is null)
+                        {
+                            _logger.LogWarning(
+                                "Reportes: venta {IdVenta} sin comprobante valido.", evento.IdVenta);
+                            await canal.BasicAckAsync(ea.DeliveryTag, false, stoppingToken);
+                            return;
+                        }
 
-                var resultado = await servicio.ProcesarVentaCompletadaAsync(
-                    comprobante, usuario, stoppingToken);
+                        using IServiceScope scope = _proveedor.CreateScope();
+                        IFacturaService servicio =
+                            scope.ServiceProvider.GetRequiredService<IFacturaService>();
 
-                if (resultado.EsFallo)
-                {
-                    _logger.LogError(
-                        "Reportes: error generando factura de venta {IdVenta}: {Error}",
-                        evento.IdVenta, resultado.Error);
-                }
-                else
-                {
-                    _logger.LogInformation(
-                        "Reportes: factura generada para venta {IdVenta}.", evento.IdVenta);
-                }
+                        string usuario = string.IsNullOrWhiteSpace(comprobante.NombreEmpleadoResponsable)
+                            ? "Sistema de ventas"
+                            : comprobante.NombreEmpleadoResponsable;
 
-                await canal.BasicAckAsync(ea.DeliveryTag, false, stoppingToken);
+                        var resultado = await servicio.ProcesarVentaCompletadaAsync(
+                            comprobante, usuario, stoppingToken);
+
+                        if (resultado.EsFallo)
+                        {
+                            _logger.LogError(
+                                "Reportes: error generando factura de venta {IdVenta}: {Error}",
+                                evento.IdVenta, resultado.Error);
+                        }
+                        else
+                        {
+                            _logger.LogInformation(
+                                "Reportes: factura generada para venta {IdVenta}.", evento.IdVenta);
+                        }
+
+                        await canal.BasicAckAsync(ea.DeliveryTag, false, stoppingToken);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Reportes: error procesando mensaje RabbitMQ.");
+                        try
+                        {
+                            await canal.BasicNackAsync(ea.DeliveryTag, false, true, stoppingToken);
+                        }
+                        catch (Exception nackEx)
+                        {
+                            _logger.LogError(nackEx, "Reportes: no se pudo hacer NACK del mensaje.");
+                        }
+                    }
+                };
+
+                await canal.BasicConsumeAsync(
+                    queue: _conexion.Cola,
+                    autoAck: false,
+                    consumer: consumidor,
+                    cancellationToken: stoppingToken);
+
+                _logger.LogInformation("Reportes: consumidor escuchando cola {Cola}.", _conexion.Cola);
+
+                // Mantener el canal vivo hasta cancelacion o cierre inesperado.
+                var cierreCanal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                canal.ChannelShutdownAsync += (_, _) => { cierreCanal.TrySetResult(); return Task.CompletedTask; };
+                using CancellationTokenRegistration reg = stoppingToken.Register(() => cierreCanal.TrySetCanceled(stoppingToken));
+                await cierreCanal.Task;
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                break;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Reportes: error procesando mensaje RabbitMQ.");
-                await canal.BasicNackAsync(ea.DeliveryTag, false, true, stoppingToken);
+                _logger.LogError(ex, "Reportes: error en consumidor RabbitMQ; reintentando en 5s.");
+                try
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
+                }
+                catch (OperationCanceledException)
+                {
+                    break;
+                }
             }
-        };
-
-        await canal.BasicConsumeAsync(
-            queue: _conexion.Cola,
-            autoAck: false,
-            consumer: consumidor,
-            cancellationToken: stoppingToken);
-
-        await Task.Delay(Timeout.Infinite, stoppingToken);
+        }
     }
 
     private sealed class EventoVentaFinalizada

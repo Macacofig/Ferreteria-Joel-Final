@@ -13,6 +13,7 @@
      id="ventaApp"
      data-url-clientes="@Url.Page("/Venta", "BuscarClientes")"
      data-url-productos="@Url.Page("/Venta", "BuscarProductos")"
+     data-url-calcular="@Url.Page("/Venta", "Calcular")"
      data-url-registrar-ajax="@Url.Page("/Venta", "RegistrarAjax")"
      data-url-ventas="@Url.Page("/Ventas")">
 
@@ -119,6 +120,15 @@
             <div id="lineasInputs"></div>
 
             <div class="fj-venta-totales">
+                <div class="fj-venta-total-fila">
+                    <span>Subtotal</span>
+                    <span id="subtotalVenta">0.00 Bs</span>
+                </div>
+                <div class="fj-venta-total-fila" id="filaDescuento" hidden>
+                    <span>Descuento</span>
+                    <span id="descuentoVenta">- 0.00 Bs</span>
+                </div>
+                <p class="fj-form-ayuda" id="detalleDescuento" hidden></p>
                 <div class="fj-venta-total-fila fj-venta-total-final">
                     <span>Total</span>
                     <span id="totalFinal">0.00 Bs</span>
@@ -174,8 +184,17 @@
                 <div class="fj-form-field">
                     <label for="nuevoClienteCi">CI</label>
                     <input type="text" id="nuevoClienteCi" class="fj-input"
-                           name="nuevoClienteCi" maxlength="11" autocomplete="off"
-                           placeholder="Ej: 1234567 o 1234567-1A" />
+                           name="nuevoClienteCi" maxlength="8" autocomplete="off"
+                           placeholder="Ej: 1234567" />
+                    <p class="fj-form-ayuda">Solo números (6 a 8 dígitos).</p>
+                </div>
+
+                <div class="fj-form-field">
+                    <label for="nuevoClienteExtension">Extensión (opcional)</label>
+                    <input type="text" id="nuevoClienteExtension" class="fj-input"
+                           name="nuevoClienteExtension" maxlength="2" autocomplete="off"
+                           placeholder="Ej: LP" style="text-transform:uppercase" />
+                    <p class="fj-form-ayuda">Si se indica, se usa como extensión de la CI (ej: LP, CB).</p>
                 </div>
 
                 <div class="fj-form-field">

@@ -6,6 +6,7 @@ using MicroServicioReportes.Dominio.Entidades;
 public interface IFacturaRepository
 {
     Task<int> GuardarAsync(Factura factura, CancellationToken ct = default);
+    Task<int> GuardarOActualizarAsync(Factura factura, CancellationToken ct = default);
     Task<Factura?> ObtenerPorIdVentaAsync(int idVenta, CancellationToken ct = default);
     Task<bool> ExisteVenta(int idVenta, CancellationToken ct = default);
 }
