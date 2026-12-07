@@ -1,6 +1,25 @@
 @MicroServicioVentas_HostAddress = http://localhost:5079
+@Token = REEMPLACE_CON_EL_JWT_DE_KEYCLOAK
 
-GET {{MicroServicioVentas_HostAddress}}/weatherforecast/
+GET {{MicroServicioVentas_HostAddress}}/health
 Accept: application/json
+
+###
+
+GET {{MicroServicioVentas_HostAddress}}/api/ventas/historial
+Accept: application/json
+Authorization: Bearer {{Token}}
+
+###
+
+GET {{MicroServicioVentas_HostAddress}}/api/ventas/comprobante/1
+Accept: application/json
+Authorization: Bearer {{Token}}
+
+###
+
+GET {{MicroServicioVentas_HostAddress}}/api/ventas/comprobante/1/pdf
+Accept: application/pdf
+Authorization: Bearer {{Token}}
 
 ###

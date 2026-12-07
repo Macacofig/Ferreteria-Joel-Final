@@ -413,6 +413,29 @@ public sealed class MySqlProductoRepository : IRepositoryProducto
         }
     }
 
+    public async Task<bool> ActualizarStockAsync(
+        int idProducto,
+        int cantidad,
+        bool sumar,
+        CancellationToken ct = default)
+    {
+        string operador = sumar ? "+" : "-";
+        string guardaStock = sumar ? string.Empty : " AND CantidadStock >= @cantidad";
+
+        string query = $@"
+            UPDATE producto
+            SET CantidadStock = CantidadStock {operador} @cantidad
+            WHERE IdProducto = @id
+              AND Estado = 1{guardaStock}";
+
+        using MySqlCommand command = CrearComando(query);
+        command.Parameters.AddWithValue("@id", idProducto);
+        command.Parameters.AddWithValue("@cantidad", cantidad);
+
+        int filas = await command.ExecuteNonQueryAsync(ct);
+        return filas > 0;
+    }
+
     private static Producto MapearProducto(MySqlDataReader reader) => new()
     {
         IdProducto = Convert.ToInt32(reader["IdProducto"]),

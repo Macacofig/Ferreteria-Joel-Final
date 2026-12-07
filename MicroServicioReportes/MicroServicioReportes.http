@@ -1,6 +1,19 @@
-@MicroServicioReportes_HostAddress = http://localhost:5172
+@MicroServicioReportes_HostAddress = http://localhost:5080
+@Token = REEMPLACE_CON_EL_JWT_DE_KEYCLOAK
 
-GET {{MicroServicioReportes_HostAddress}}/weatherforecast/
+GET {{MicroServicioReportes_HostAddress}}/health
 Accept: application/json
+
+###
+
+GET {{MicroServicioReportes_HostAddress}}/api/reportes/comprobante/1
+Accept: application/json
+Authorization: Bearer {{Token}}
+
+###
+
+GET {{MicroServicioReportes_HostAddress}}/api/reportes/comprobante/1/pdf
+Accept: application/pdf
+Authorization: Bearer {{Token}}
 
 ###

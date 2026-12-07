@@ -5,6 +5,7 @@ using MicroServicioProductos.Aplicacion.Servicios;
 using MicroServicioProductos.Dominio.Puertos;
 using MicroServicioProductos.Infraestructura.Conexion;
 using MicroServicioProductos.Infraestructura.Factories;
+using MicroServicioProductos.Infraestructura.Mensajeria;
 using MicroServicioProductos.Servicios;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -50,6 +51,15 @@ builder.Services.AddScoped<IServicioHistoricoProducto, ServicioHistoricoProducto
 
 // Identidad resuelta desde el JWT validado.
 builder.Services.AddScoped<IContextoUsuario, ContextoUsuarioJwt>();
+
+// ---------------------------------------------------------------------------
+// Mensajería: consumidor de los comandos de stock que envía la saga de
+// ventas. Declara productoCola y responde por producto.actualizado.
+// ---------------------------------------------------------------------------
+builder.Services.Configure<OpcionesRabbitMq>(
+    builder.Configuration.GetSection("RabbitMq"));
+builder.Services.AddSingleton<ConexionRabbit>();
+builder.Services.AddHostedService<RabbitConsumidorStock>();
 
 // ---------------------------------------------------------------------------
 // JWT Bearer: misma validación que MicroServicioUsuarios. Keycloak emite el
