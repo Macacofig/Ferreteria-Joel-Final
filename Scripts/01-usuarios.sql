@@ -183,7 +183,7 @@ SET Apellido = TRIM(CONCAT(
 -- luego se cambia el tipo a INT. Así la conversión no falla con textos.
 UPDATE empleado e
 LEFT JOIN empleado u
-    ON u.NombreUsuario = CAST(e.UsuarioCreacion AS CHAR)
+    ON u.NombreUsuario = CAST(e.UsuarioCreacion AS CHAR) COLLATE utf8mb4_unicode_ci
 SET e.UsuarioCreacion = CASE
         WHEN e.UsuarioCreacion IS NULL THEN NULL
         WHEN CAST(e.UsuarioCreacion AS CHAR) REGEXP '^[0-9]+$'
@@ -193,7 +193,7 @@ SET e.UsuarioCreacion = CASE
 
 UPDATE empleado e
 LEFT JOIN empleado u
-    ON u.NombreUsuario = CAST(e.UsuarioModificacion AS CHAR)
+    ON u.NombreUsuario = CAST(e.UsuarioModificacion AS CHAR) COLLATE utf8mb4_unicode_ci
 SET e.UsuarioModificacion = CASE
         WHEN e.UsuarioModificacion IS NULL THEN NULL
         WHEN CAST(e.UsuarioModificacion AS CHAR) REGEXP '^[0-9]+$'
@@ -203,7 +203,7 @@ SET e.UsuarioModificacion = CASE
 
 UPDATE empleado e
 LEFT JOIN empleado u
-    ON u.NombreUsuario = CAST(e.UsuarioBaja AS CHAR)
+    ON u.NombreUsuario = CAST(e.UsuarioBaja AS CHAR) COLLATE utf8mb4_unicode_ci
 SET e.UsuarioBaja = CASE
         WHEN e.UsuarioBaja IS NULL THEN NULL
         WHEN CAST(e.UsuarioBaja AS CHAR) REGEXP '^[0-9]+$'
