@@ -14,7 +14,7 @@ public interface IClienteRepositorio : IGestionarRepository<Cliente>
     Task<Cliente?> ObtenerPorIdAsync(int idCliente, CancellationToken cancelacion);
 
     /// <summary>Indica si el número de CI ya existe, ignorando opcionalmente un cliente (edición).</summary>
-    Task<bool> ExisteCiAsync(int ci, int? excluirIdCliente, CancellationToken cancelacion);
+    Task<bool> ExisteDocumentoAsync(int ci, string? extension, int? excluirIdCliente, CancellationToken cancelacion);
 
     /// <summary>Inserta y devuelve el identificador generado.</summary>
     Task<int> InsertarAsync(Cliente cliente, int? idEmpleado, CancellationToken cancelacion);

@@ -56,14 +56,14 @@ public sealed class ServicioClientes : IServicioClientes
     {
         ClienteSolicitud datos = solicitud.Normalizada();
 
-        Dictionary<string, string> errores = ValidadorCliente.Validar(datos);
+        Dictionary<string, string> errores = ValidadorCliente.Validar(datos, exigirDocumento: true);
         if (errores.Count > 0)
         {
             return Resultado<ClienteRespuesta>.Falla(
                 TipoError.Validacion, "Revise los datos del cliente.", errores);
         }
 
-        if (datos.Ci is int ci && await _clientes.ExisteCiAsync(ci, null, cancelacion))
+        if (datos.Ci is int ci && await _clientes.ExisteDocumentoAsync(ci, datos.Extension, null, cancelacion))
         {
             return CiDuplicada();
         }
@@ -103,7 +103,7 @@ public sealed class ServicioClientes : IServicioClientes
                 TipoError.Validacion, "Revise los datos del cliente.", errores);
         }
 
-        if (datos.Ci is int ci && await _clientes.ExisteCiAsync(ci, idCliente, cancelacion))
+        if (datos.Ci is int ci && await _clientes.ExisteDocumentoAsync(ci, datos.Extension, idCliente, cancelacion))
         {
             return CiDuplicada();
         }
@@ -171,9 +171,9 @@ public sealed class ServicioClientes : IServicioClientes
     private static Resultado<ClienteRespuesta> CiDuplicada() =>
         Resultado<ClienteRespuesta>.Falla(
             TipoError.Conflicto,
-            "Ya existe un cliente con esa CI.",
+            "Ya existe un cliente con ese CI y extensión.",
             new Dictionary<string, string>
             {
-                [nameof(ClienteSolicitud.Ci)] = "Esta CI ya está registrada."
+                [nameof(ClienteSolicitud.Ci)] = "Este CI con su extensión ya está registrada."
             });
 }

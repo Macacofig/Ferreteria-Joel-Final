@@ -123,9 +123,9 @@ public sealed class InicializadorEsquema : IHostedService
         END
         $migracion$;
 
-        -- La CI es opcional, pero cuando existe no puede repetirse (los NULL no chocan).
-        CREATE UNIQUE INDEX IF NOT EXISTS ux_cliente_ci
-            ON cliente (ci);
+        DROP INDEX IF EXISTS ux_cliente_ci;
+        CREATE UNIQUE INDEX IF NOT EXISTS ux_cliente_ci_extension
+            ON cliente (ci, (COALESCE(extension, '')));
 
         -- Segunda tabla del microservicio: personas de contacto por cliente.
         CREATE TABLE IF NOT EXISTS cliente_contacto (

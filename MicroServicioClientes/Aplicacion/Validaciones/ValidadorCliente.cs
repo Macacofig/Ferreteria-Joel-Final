@@ -22,9 +22,18 @@ public static class ValidadorCliente
     private static readonly Regex PatronCorreo =
         new(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.Compiled);
 
-    public static Dictionary<string, string> Validar(ClienteSolicitud solicitud)
+    public static Dictionary<string, string> Validar(ClienteSolicitud solicitud, bool exigirDocumento = false)
     {
         var errores = new Dictionary<string, string>();
+
+        if (exigirDocumento)
+        {
+            if (solicitud.Ci is null)
+                errores[nameof(ClienteSolicitud.Ci)] = "La CI es obligatoria.";
+
+            if (string.IsNullOrWhiteSpace(solicitud.Extension))
+                errores[nameof(ClienteSolicitud.Extension)] = "La extensión de la CI es obligatoria.";
+        }
 
         if (solicitud.Ci is int ci
             && (ci <= 0 || !PatronCi.IsMatch(ci.ToString())))
@@ -33,7 +42,7 @@ public static class ValidadorCliente
                 "La CI debe ser un número válido de hasta 8 dígitos.";
         }
 
-        if (solicitud.Extension is not null && !PatronExtension.IsMatch(solicitud.Extension))
+        if (!string.IsNullOrWhiteSpace(solicitud.Extension) && !PatronExtension.IsMatch(solicitud.Extension))
         {
             errores[nameof(ClienteSolicitud.Extension)] =
                 "La extensión de la CI debe tener 1 o 2 letras.";
