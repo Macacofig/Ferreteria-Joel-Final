@@ -26,11 +26,12 @@ public static class ValidadorCliente
     {
         var errores = new Dictionary<string, string>();
 
-        if (solicitud.Ci is int ci
-            && (ci <= 0 || !PatronCi.IsMatch(ci.ToString())))
+        if (solicitud.Ci is not int ci
+            || ci <= 0
+            || !PatronCi.IsMatch(ci.ToString()))
         {
             errores[nameof(ClienteSolicitud.Ci)] =
-                "La CI debe ser un número válido de hasta 8 dígitos.";
+                "La CI es obligatoria y debe ser un número de hasta 8 dígitos.";
         }
 
         if (solicitud.Extension is not null && !PatronExtension.IsMatch(solicitud.Extension))

@@ -28,7 +28,7 @@
             <div class="fj-form-field">
                 <label class="fj-form-label" for="cantidad">Ventas con volumen mayor a</label>
                 <input class="fj-input" id="cantidad" name="CantidadMinima" type="number" min="0" value="@Model.CantidadMinima" />
-                <span class="fj-help">Unidades mínimas facturadas por detalle de venta.</span>
+                <span class="fj-help">Incluye detalles con más unidades que este valor; excluye ventas anuladas y pendientes.</span>
             </div>
             <div class="fj-form-field">
                 <label class="fj-form-label" for="metodo">Modalidad de cobro</label>
@@ -65,7 +65,7 @@
             <div><span class="reportes-meta-etiqueta">CRITERIOS</span><strong>@Model.Reporte.Filtro.FiltroTexto</strong></div>
             <div><span class="reportes-meta-etiqueta">FORMA DE PAGO</span><strong>@Model.MetodoPago</strong></div>
             <div><span class="reportes-meta-etiqueta">GENERADO POR</span><strong>@Model.Reporte.GeneradoPor</strong></div>
-            <div><span class="reportes-meta-etiqueta">EMISIÓN</span><strong>@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</strong></div>
+            <div><span class="reportes-meta-etiqueta">EMISIÓN (BOLIVIA)</span><strong>@Model.Reporte.GeneradoEl.ToString("dd/MM/yyyy HH:mm")</strong></div>
         </section>
 
         <section class="reportes-resumen">
@@ -82,7 +82,7 @@
             <article class="fj-card reportes-stat reportes-stat-destacada">
                 <span class="reportes-stat-etiqueta">RECAUDACIÓN TOTAL</span>
                 <strong class="reportes-stat-valor">Bs @Model.Reporte.TotalImporte.ToString("N2")</strong>
-                <span class="reportes-stat-sub">Ingreso total del período</span>
+                <span class="reportes-stat-sub">Importe neto de descuentos de las ventas filtradas</span>
             </article>
             <article class="fj-card reportes-stat">
                 <span class="reportes-stat-etiqueta">PRODUCTO ESTRELLA</span>

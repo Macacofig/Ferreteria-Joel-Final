@@ -13,7 +13,7 @@ public sealed class MySqlCategoriaRepository : IRepositoryCategoria
         FechaRegistro, FechaActualizacion,
         UsuarioCreacion, FechaCreacion,
         UsuarioModificacion, FechaModificacion,
-        UsuarioBaja, FechaBaja, IdEmpleadoResponsable";
+        UsuarioBaja, FechaBaja";
 
     private readonly IMySqlUnitOfWork _unidad;
 
@@ -191,13 +191,13 @@ public sealed class MySqlCategoriaRepository : IRepositoryCategoria
                  FechaRegistro, FechaActualizacion,
                  UsuarioCreacion, FechaCreacion,
                  UsuarioModificacion, FechaModificacion,
-                 UsuarioBaja, FechaBaja, IdEmpleadoResponsable)
+                 UsuarioBaja, FechaBaja)
             VALUES
                 (@codigo, @nombre, @descripcion, @estado,
                  @fechaRegistro, @fechaActualizacion,
                  @usuarioCreacion, @fechaCreacion,
                  @usuarioModificacion, @fechaModificacion,
-                 @usuarioBaja, @fechaBaja, @idEmpleadoResponsable);
+                 @usuarioBaja, @fechaBaja);
             SELECT LAST_INSERT_ID();";
 
         using MySqlCommand command = CrearComando(query);
@@ -214,8 +214,6 @@ public sealed class MySqlCategoriaRepository : IRepositoryCategoria
         AgregarParametro(command, "@fechaModificacion", categoria.FechaModificacion);
         AgregarParametro(command, "@usuarioBaja", categoria.UsuarioBaja);
         AgregarParametro(command, "@fechaBaja", categoria.FechaBaja);
-        AgregarParametro(
-            command, "@idEmpleadoResponsable", categoria.IdEmpleadoResponsable);
 
         object? id = await command.ExecuteScalarAsync(ct);
 
@@ -234,8 +232,7 @@ public sealed class MySqlCategoriaRepository : IRepositoryCategoria
                 Estado = @estado,
                 FechaActualizacion = @fechaActualizacion,
                 UsuarioModificacion = @usuarioModificacion,
-                FechaModificacion = @fechaModificacion,
-                IdEmpleadoResponsable = @idEmpleadoResponsable
+                FechaModificacion = @fechaModificacion
             WHERE IdCategoria = @id AND Estado = 1";
 
         using MySqlCommand command = CrearComando(query);
@@ -248,8 +245,6 @@ public sealed class MySqlCategoriaRepository : IRepositoryCategoria
         AgregarParametro(command, "@fechaActualizacion", categoria.FechaActualizacion);
         AgregarParametro(command, "@usuarioModificacion", categoria.UsuarioModificacion);
         AgregarParametro(command, "@fechaModificacion", categoria.FechaModificacion);
-        AgregarParametro(
-            command, "@idEmpleadoResponsable", categoria.IdEmpleadoResponsable);
 
         return await command.ExecuteNonQueryAsync(ct) > 0;
     }
@@ -266,8 +261,7 @@ public sealed class MySqlCategoriaRepository : IRepositoryCategoria
                 UsuarioModificacion = @usuario,
                 FechaModificacion = @ahora,
                 UsuarioBaja = @usuario,
-                FechaBaja = @ahora,
-                IdEmpleadoResponsable = @usuario
+                FechaBaja = @ahora
             WHERE IdCategoria = @id AND Estado = 1";
 
         using MySqlCommand command = CrearComando(query);
@@ -295,8 +289,7 @@ public sealed class MySqlCategoriaRepository : IRepositoryCategoria
                 UsuarioModificacion = @usuario,
                 FechaModificacion = @ahora,
                 UsuarioBaja = NULL,
-                FechaBaja = NULL,
-                IdEmpleadoResponsable = @usuario
+                FechaBaja = NULL
             WHERE IdCategoria = @id AND Estado = 0";
 
         using MySqlCommand command = CrearComando(query);
@@ -414,8 +407,7 @@ public sealed class MySqlCategoriaRepository : IRepositoryCategoria
         UsuarioModificacion = LeerEntero(reader, "UsuarioModificacion"),
         FechaModificacion = LeerFecha(reader, "FechaModificacion"),
         UsuarioBaja = LeerEntero(reader, "UsuarioBaja"),
-        FechaBaja = LeerFecha(reader, "FechaBaja"),
-        IdEmpleadoResponsable = LeerEntero(reader, "IdEmpleadoResponsable")
+        FechaBaja = LeerFecha(reader, "FechaBaja")
     };
 
     private static int? LeerEntero(MySqlDataReader reader, string columna) =>

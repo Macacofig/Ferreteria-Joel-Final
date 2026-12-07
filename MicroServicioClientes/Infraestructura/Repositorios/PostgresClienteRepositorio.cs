@@ -88,10 +88,15 @@ public sealed class PostgresClienteRepositorio : IClienteRepositorio
         return await lector.ReadAsync(cancelacion) ? Leer(lector) : null;
     }
 
-    public async Task<bool> ExisteCiAsync(int ci, int? excluirIdCliente, CancellationToken cancelacion)
+    public async Task<bool> ExisteCiAsync(
+        int ci,
+        string? extension,
+        int? excluirIdCliente,
+        CancellationToken cancelacion)
     {
         var sql = new StringBuilder(
-            "SELECT EXISTS (SELECT 1 FROM cliente WHERE ci = @ci");
+            "SELECT EXISTS (SELECT 1 FROM cliente " +
+            "WHERE ci = @ci AND extension IS NOT DISTINCT FROM @extension");
 
         if (excluirIdCliente.HasValue)
         {
@@ -105,6 +110,10 @@ public sealed class PostgresClienteRepositorio : IClienteRepositorio
 
         await using var comando = new NpgsqlCommand(sql.ToString(), conexion);
         comando.Parameters.AddWithValue("ci", ci);
+        comando.Parameters.AddWithValue(
+            "extension",
+            NpgsqlTypes.NpgsqlDbType.Varchar,
+            (object?)extension ?? DBNull.Value);
 
         if (excluirIdCliente.HasValue)
         {

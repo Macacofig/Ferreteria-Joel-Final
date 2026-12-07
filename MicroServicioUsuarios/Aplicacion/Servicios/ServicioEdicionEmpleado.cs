@@ -11,7 +11,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
     /// <summary>
     /// Edición de los datos personales de una cuenta. No permite modificar la
     /// contraseña desde el formulario genérico; audita quién realizó el cambio
-    /// en <c>IdEmpleadoResponsable</c> y conserva el estado y la activación.
+    /// en <c>UsuarioModificacion</c> y conserva el estado y la activación.
     /// Los datos también se reflejan en Keycloak.
     /// </summary>
     public class ServicioEdicionEmpleado

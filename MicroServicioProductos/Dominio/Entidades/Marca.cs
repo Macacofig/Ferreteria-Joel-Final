@@ -17,5 +17,4 @@ public sealed class Marca
     public DateTime? FechaModificacion { get; set; }
     public int? UsuarioBaja { get; set; }
     public DateTime? FechaBaja { get; set; }
-    public int? IdEmpleadoResponsable { get; set; }
 }

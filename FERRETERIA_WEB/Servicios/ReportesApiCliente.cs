@@ -163,7 +163,7 @@ public sealed class ReportesApiCliente
             parametros["stockMinimo"] = filtro.StockMinimo.Value.ToString();
 
         if (filtro.PrecioMaximo.HasValue)
-            parametros["precioMaximo"] = filtro.PrecioMaximo.Value.ToString();
+            parametros["precioMaximo"] = filtro.PrecioMaximo.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
         if (filtro.CantidadMinima.HasValue)
             parametros["cantidadMinima"] = filtro.CantidadMinima.Value.ToString();

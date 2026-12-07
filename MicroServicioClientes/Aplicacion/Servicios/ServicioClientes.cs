@@ -63,7 +63,8 @@ public sealed class ServicioClientes : IServicioClientes
                 TipoError.Validacion, "Revise los datos del cliente.", errores);
         }
 
-        if (datos.Ci is int ci && await _clientes.ExisteCiAsync(ci, null, cancelacion))
+        if (datos.Ci is int ci
+            && await _clientes.ExisteCiAsync(ci, datos.Extension, null, cancelacion))
         {
             return CiDuplicada();
         }
@@ -103,7 +104,8 @@ public sealed class ServicioClientes : IServicioClientes
                 TipoError.Validacion, "Revise los datos del cliente.", errores);
         }
 
-        if (datos.Ci is int ci && await _clientes.ExisteCiAsync(ci, idCliente, cancelacion))
+        if (datos.Ci is int ci
+            && await _clientes.ExisteCiAsync(ci, datos.Extension, idCliente, cancelacion))
         {
             return CiDuplicada();
         }
@@ -171,9 +173,10 @@ public sealed class ServicioClientes : IServicioClientes
     private static Resultado<ClienteRespuesta> CiDuplicada() =>
         Resultado<ClienteRespuesta>.Falla(
             TipoError.Conflicto,
-            "Ya existe un cliente con esa CI.",
+            "Ya existe un cliente con esa CI y extensión.",
             new Dictionary<string, string>
             {
-                [nameof(ClienteSolicitud.Ci)] = "Esta CI ya está registrada."
+                [nameof(ClienteSolicitud.Ci)] =
+                    "Esta combinación de CI y extensión ya está registrada."
             });
 }

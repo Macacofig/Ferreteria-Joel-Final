@@ -5,8 +5,10 @@
 -- Incluye: venta, detalle_venta + tablas técnicas
 --   outbox, idempotencia, saga_state
 -- NO crea FK hacia cliente/empleado porque viven en otras BD.
--- Auditoría NUMÉRICA: IdEmpleadoResponsable/IdEmpleadoAnulacion guardan
--- el IdEmpleado de la sesión actual (INT), no el nombre de usuario.
+-- Auditoría NUMÉRICA: UsuarioCreacion/UsuarioModificacion/UsuarioBaja
+-- guardan el IdEmpleado de la sesión actual (INT), no el nombre de usuario.
+-- La cabecera venta usa auditoría estándar; IdEmpleadoResponsable se
+-- conserva únicamente en detalle_venta (autor de cada línea).
 -- ============================================================
 
 CREATE DATABASE IF NOT EXISTS bdventas
@@ -57,8 +59,13 @@ CREATE TABLE venta (
     IdEmpleadoAnulacion INT NULL COMMENT 'Quién anuló',
     NombreEmpleadoAnulacion VARCHAR(100) NULL COMMENT 'Nombre de quién anuló',
 
-    IdEmpleadoResponsable INT NOT NULL COMMENT 'Quién registró la venta',
     NombreEmpleadoResponsable VARCHAR(100) NOT NULL COMMENT 'Nombre de quién registró',
+
+    -- Auditoría estándar: id del empleado de la sesión (bdusuarios.empleado).
+    UsuarioCreacion INT NULL COMMENT 'Quién registró la venta',
+    UsuarioModificacion INT NULL COMMENT 'Quién modificó la venta',
+    UsuarioBaja INT NULL COMMENT 'Quién anuló la venta',
+    FechaBaja DATETIME NULL COMMENT 'Cuándo se dio de baja (anulación)',
 
     -- Campo técnico solicitado en la rúbrica: estado del proceso distribuido
     outbox_estado ENUM('Pendiente','Completado','Cancelado') NOT NULL DEFAULT 'Pendiente'
@@ -156,3 +163,94 @@ CREATE TABLE saga_state (
 -- DATOS DE PRUEBA (opcional)
 -- ============================================================
 -- INSERT INTO venta (...) VALUES ...;
+
+-- ============================================================
+-- MIGRACIÓN DE INSTALACIONES EXISTENTES
+-- La cabecera venta pasa de IdEmpleadoResponsable a auditoría estándar.
+-- IdEmpleadoResponsable se conserva únicamente en detalle_venta.
+-- Es idempotente: en una base nueva no hace cambios.
+-- ============================================================
+SET @sql = (
+    SELECT IF(
+        (SELECT COUNT(*) FROM information_schema.COLUMNS
+          WHERE TABLE_SCHEMA = 'bdventas'
+            AND TABLE_NAME = 'venta'
+            AND COLUMN_NAME = 'UsuarioCreacion') = 0,
+        'ALTER TABLE venta ADD COLUMN UsuarioCreacion INT NULL AFTER NombreEmpleadoResponsable',
+        'SELECT 1'
+    )
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @sql = (
+    SELECT IF(
+        (SELECT COUNT(*) FROM information_schema.COLUMNS
+          WHERE TABLE_SCHEMA = 'bdventas'
+            AND TABLE_NAME = 'venta'
+            AND COLUMN_NAME = 'UsuarioModificacion') = 0,
+        'ALTER TABLE venta ADD COLUMN UsuarioModificacion INT NULL AFTER UsuarioCreacion',
+        'SELECT 1'
+    )
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @sql = (
+    SELECT IF(
+        (SELECT COUNT(*) FROM information_schema.COLUMNS
+          WHERE TABLE_SCHEMA = 'bdventas'
+            AND TABLE_NAME = 'venta'
+            AND COLUMN_NAME = 'UsuarioBaja') = 0,
+        'ALTER TABLE venta ADD COLUMN UsuarioBaja INT NULL AFTER UsuarioModificacion',
+        'SELECT 1'
+    )
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @sql = (
+    SELECT IF(
+        (SELECT COUNT(*) FROM information_schema.COLUMNS
+          WHERE TABLE_SCHEMA = 'bdventas'
+            AND TABLE_NAME = 'venta'
+            AND COLUMN_NAME = 'FechaBaja') = 0,
+        'ALTER TABLE venta ADD COLUMN FechaBaja DATETIME NULL AFTER UsuarioBaja',
+        'SELECT 1'
+    )
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+-- Backfill: el id histórico de IdEmpleadoResponsable pasa a UsuarioCreacion.
+SET @sql = (
+    SELECT IF(
+        (SELECT COUNT(*) FROM information_schema.COLUMNS
+          WHERE TABLE_SCHEMA = 'bdventas'
+            AND TABLE_NAME = 'venta'
+            AND COLUMN_NAME = 'IdEmpleadoResponsable') > 0,
+        'UPDATE venta SET UsuarioCreacion = COALESCE(UsuarioCreacion, IdEmpleadoResponsable)',
+        'SELECT 1'
+    )
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @sql = (
+    SELECT IF(
+        (SELECT COUNT(*) FROM information_schema.COLUMNS
+          WHERE TABLE_SCHEMA = 'bdventas'
+            AND TABLE_NAME = 'venta'
+            AND COLUMN_NAME = 'IdEmpleadoResponsable') > 0,
+        'ALTER TABLE venta DROP COLUMN IdEmpleadoResponsable',
+        'SELECT 1'
+    )
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;

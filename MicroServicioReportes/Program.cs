@@ -5,6 +5,7 @@ using MicroServicioReportes.Infraestructura.Conexion;
 using MicroServicioReportes.Infraestructura.Implementaciones;
 using MicroServicioReportes.Infraestructura.Mensajeria;
 using MicroServicioReportes.Infraestructura.Repositorios;
+using MicroServicioReportes.Infraestructura.Integracion;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
@@ -57,6 +58,23 @@ builder.Services.AddScoped<IFacturaRepository, MySqlFacturaRepository>();
 // ===================== Aplicación =====================
 builder.Services.AddScoped<IFacturaPdfGenerator, QuestPdfFacturaGenerator>();
 builder.Services.AddScoped<IFacturaService, FacturaService>();
+builder.Services.AddScoped<IReportesConsultaService, ReportesConsultaService>();
+builder.Services.AddScoped<IExportadorReportes, ExportadorReportes>();
+builder.Services.AddTransient<BufferRespuestaReporteHandler>();
+var clienteInventario = builder.Services.AddHttpClient<IFuenteInventario, FuenteInventarioHttp>(http =>
+{
+    http.BaseAddress = new Uri(builder.Configuration["Servicios:ProductosApiUrl"] ?? "http://localhost:5071/");
+    http.Timeout = TimeSpan.FromSeconds(14);
+});
+clienteInventario.AddStandardResilienceHandler(ResilienciaReportes.Configurar);
+clienteInventario.AddHttpMessageHandler<BufferRespuestaReporteHandler>();
+var clienteVentas = builder.Services.AddHttpClient<IFuenteVentas, FuenteVentasHttp>(http =>
+{
+    http.BaseAddress = new Uri(builder.Configuration["Servicios:VentasApiUrl"] ?? "http://localhost:5079/");
+    http.Timeout = TimeSpan.FromSeconds(14);
+});
+clienteVentas.AddStandardResilienceHandler(ResilienciaReportes.Configurar);
+clienteVentas.AddHttpMessageHandler<BufferRespuestaReporteHandler>();
 
 // ===================== Mensajería (consumidor de venta.completada) =====================
 builder.Services.AddSingleton<ConexionRabbit>();

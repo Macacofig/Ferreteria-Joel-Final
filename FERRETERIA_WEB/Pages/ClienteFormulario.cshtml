@@ -15,7 +15,7 @@
         <p class="fj-page-sub">
             @(Model.EsEdicion
                 ? "Modifique los datos del cliente y guarde los cambios."
-                : "Complete los datos del nuevo cliente. El nombre y el apellido son obligatorios.")
+                : "Complete los datos del nuevo cliente. La CI, el nombre y el apellido son obligatorios.")
         </p>
     </section>
 
@@ -34,8 +34,8 @@
         <div class="fj-form-grid">
             <div class="fj-form-field @(Model.ErroresCampo.ContainsKey("Ci") ? "fj-form-field-error" : "")">
                 <label class="fj-form-label" asp-for="Solicitud.Ci">CI (cédula de identidad)</label>
-                <input class="fj-input" asp-for="Solicitud.Ci" type="number" min="1" max="99999999" inputmode="numeric" placeholder="Ej: 10234567" />
-                <span class="fj-form-hint">Opcional. Solo dígitos, hasta 8 cifras.</span>
+                <input class="fj-input" asp-for="Solicitud.Ci" type="number" min="1" max="99999999" inputmode="numeric" placeholder="Ej: 10234567" required />
+                <span class="fj-form-hint">Obligatoria. Solo dígitos, hasta 8 cifras.</span>
                 @if (Model.ErroresCampo.TryGetValue("Ci", out var errorCi))
                 {
                     <p class="fj-form-error" role="alert">@errorCi</p>

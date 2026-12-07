@@ -7,9 +7,8 @@
 -- NO crea FK hacia empleado porque empleado vive en bdusuarios.
 --
 -- Auditoría NUMÉRICA: UsuarioCreacion / UsuarioModificacion /
--- UsuarioBaja e IdEmpleadoResponsable guardan el IdEmpleado de la
--- sesión actual (INT), no el nombre de usuario. Los datos semilla
--- usan el id 1 (jrios, Administrador).
+-- UsuarioBaja guardan el IdEmpleado de la sesión actual (INT), no el
+-- nombre de usuario. Los datos semilla usan el id 1 (jrios, Administrador).
 -- ============================================================
 
 CREATE DATABASE IF NOT EXISTS bdproductos
@@ -46,7 +45,6 @@ CREATE TABLE categoria
     FechaModificacion     DATETIME     NULL DEFAULT NULL,
     UsuarioBaja           INT          NULL DEFAULT NULL,
     FechaBaja             DATETIME     NULL DEFAULT NULL,
-    IdEmpleadoResponsable INT          NULL DEFAULT NULL,
     PRIMARY KEY (IdCategoria),
     UNIQUE KEY UK_categoria_codigo (Codigo),
     UNIQUE KEY UK_categoria_nombre (Nombre),
@@ -74,7 +72,6 @@ CREATE TABLE marca
     FechaModificacion     DATETIME     NULL DEFAULT NULL,
     UsuarioBaja           INT          NULL DEFAULT NULL,
     FechaBaja             DATETIME     NULL DEFAULT NULL,
-    IdEmpleadoResponsable INT          NULL DEFAULT NULL,
     PRIMARY KEY (IdMarca),
     UNIQUE KEY UK_marca_nombre (Nombre),
     KEY IX_marca_usuario_creacion (UsuarioCreacion),
@@ -107,7 +104,6 @@ CREATE TABLE producto
     FechaModificacion     DATETIME       NULL DEFAULT NULL,
     UsuarioBaja           INT            NULL DEFAULT NULL,
     FechaBaja             DATETIME       NULL DEFAULT NULL,
-    IdEmpleadoResponsable INT            NULL DEFAULT NULL,
     PRIMARY KEY (IdProducto),
     UNIQUE KEY UK_producto_codigo (Codigo),
     KEY IX_producto_categoria (IdCategoria),
@@ -154,46 +150,46 @@ CREATE TABLE historico_producto
 -- DATOS SEMILLA (SEED)
 -- ============================================================
 INSERT INTO categoria
-    (IdCategoria, Codigo, Nombre, Descripcion, Estado, UsuarioCreacion, FechaCreacion, IdEmpleadoResponsable)
+    (IdCategoria, Codigo, Nombre, Descripcion, Estado, UsuarioCreacion, FechaCreacion)
 VALUES
-    (1,  'CAT-001', 'Herramientas Manuales',    'Herramientas manuales de construcción y reparación.', 1, 1, CURRENT_TIMESTAMP, 1),
-    (2,  'CAT-002', 'Herramientas Eléctricas',  'Herramientas eléctricas y a batería.',                  1, 1, CURRENT_TIMESTAMP, 1),
-    (3,  'CAT-003', 'Plomería',                 'Tuberías, conexiones y accesorios sanitarios.',         1, 1, CURRENT_TIMESTAMP, 1),
-    (4,  'CAT-004', 'Electricidad',             'Cables, interruptores y material eléctrico.',           1, 1, CURRENT_TIMESTAMP, 1),
-    (5,  'CAT-005', 'Pinturas',                 'Pinturas, barnices y recubrimientos.',                  1, 1, CURRENT_TIMESTAMP, 1),
-    (6,  'CAT-006', 'Fijaciones y Tornillería', 'Anclas, clavos, tornillos y pernos.',                   1, 1, CURRENT_TIMESTAMP, 1),
-    (7,  'CAT-007', 'Seguridad Industrial',     'Equipos de protección personal.',                       1, 1, CURRENT_TIMESTAMP, 1),
-    (8,  'CAT-008', 'Jardinería',               'Insumos y herramientas de jardín.',                     1, 1, CURRENT_TIMESTAMP, 1),
-    (9,  'CAT-009', 'Construcción',             'Materiales básicos de obra gruesa y fina.',             1, 1, CURRENT_TIMESTAMP, 1),
-    (10, 'CAT-010', 'Adhesivos y Sellantes',    'Siliconas, pegamentos y selladores.',                   1, 1, CURRENT_TIMESTAMP, 1);
+    (1,  'CAT-001', 'Herramientas Manuales',    'Herramientas manuales de construcción y reparación.', 1, 1, CURRENT_TIMESTAMP),
+    (2,  'CAT-002', 'Herramientas Eléctricas',  'Herramientas eléctricas y a batería.',                  1, 1, CURRENT_TIMESTAMP),
+    (3,  'CAT-003', 'Plomería',                 'Tuberías, conexiones y accesorios sanitarios.',         1, 1, CURRENT_TIMESTAMP),
+    (4,  'CAT-004', 'Electricidad',             'Cables, interruptores y material eléctrico.',           1, 1, CURRENT_TIMESTAMP),
+    (5,  'CAT-005', 'Pinturas',                 'Pinturas, barnices y recubrimientos.',                  1, 1, CURRENT_TIMESTAMP),
+    (6,  'CAT-006', 'Fijaciones y Tornillería', 'Anclas, clavos, tornillos y pernos.',                   1, 1, CURRENT_TIMESTAMP),
+    (7,  'CAT-007', 'Seguridad Industrial',     'Equipos de protección personal.',                       1, 1, CURRENT_TIMESTAMP),
+    (8,  'CAT-008', 'Jardinería',               'Insumos y herramientas de jardín.',                     1, 1, CURRENT_TIMESTAMP),
+    (9,  'CAT-009', 'Construcción',             'Materiales básicos de obra gruesa y fina.',             1, 1, CURRENT_TIMESTAMP),
+    (10, 'CAT-010', 'Adhesivos y Sellantes',    'Siliconas, pegamentos y selladores.',                   1, 1, CURRENT_TIMESTAMP);
 
 INSERT INTO marca
-    (IdMarca, Nombre, PaisOrigen, Estado, UsuarioCreacion, FechaCreacion, IdEmpleadoResponsable)
+    (IdMarca, Nombre, PaisOrigen, Estado, UsuarioCreacion, FechaCreacion)
 VALUES
-    (1,  'Bosch',   'Alemania',       1, 1, CURRENT_TIMESTAMP, 1),
-    (2,  'Stanley', 'Estados Unidos', 1, 1, CURRENT_TIMESTAMP, 1),
-    (3,  'Truper',  'México',         1, 1, CURRENT_TIMESTAMP, 1),
-    (4,  'DeWalt',  'Estados Unidos', 1, 1, CURRENT_TIMESTAMP, 1),
-    (5,  'Makita',  'Japón',          1, 1, CURRENT_TIMESTAMP, 1),
-    (6,  'Hilti',   'Liechtenstein',  1, 1, CURRENT_TIMESTAMP, 1),
-    (7,  '3M',      'Estados Unidos', 1, 1, CURRENT_TIMESTAMP, 1),
-    (8,  'Sika',    'Suiza',          1, 1, CURRENT_TIMESTAMP, 1),
-    (9,  'Fischer', 'Alemania',       1, 1, CURRENT_TIMESTAMP, 1),
-    (10, 'Cemex',   'México',         1, 1, CURRENT_TIMESTAMP, 1);
+    (1,  'Bosch',   'Alemania',       1, 1, CURRENT_TIMESTAMP),
+    (2,  'Stanley', 'Estados Unidos', 1, 1, CURRENT_TIMESTAMP),
+    (3,  'Truper',  'México',         1, 1, CURRENT_TIMESTAMP),
+    (4,  'DeWalt',  'Estados Unidos', 1, 1, CURRENT_TIMESTAMP),
+    (5,  'Makita',  'Japón',          1, 1, CURRENT_TIMESTAMP),
+    (6,  'Hilti',   'Liechtenstein',  1, 1, CURRENT_TIMESTAMP),
+    (7,  '3M',      'Estados Unidos', 1, 1, CURRENT_TIMESTAMP),
+    (8,  'Sika',    'Suiza',          1, 1, CURRENT_TIMESTAMP),
+    (9,  'Fischer', 'Alemania',       1, 1, CURRENT_TIMESTAMP),
+    (10, 'Cemex',   'México',         1, 1, CURRENT_TIMESTAMP);
 
 INSERT INTO producto
-    (IdCategoria, IdMarca, Codigo, Nombre, Descripcion, UnidadMedida, PrecioVenta, CantidadStock, Estado, UsuarioCreacion, FechaCreacion, IdEmpleadoResponsable)
+    (IdCategoria, IdMarca, Codigo, Nombre, Descripcion, UnidadMedida, PrecioVenta, CantidadStock, Estado, UsuarioCreacion, FechaCreacion)
 VALUES
-    (1,  3,  'PROD-001', 'Martillo de uña 16 oz',        'Mango de fibra de vidrio',      'Pieza',  185.50, 40, 1, 1, CURRENT_TIMESTAMP, 1),
-    (1,  2,  'PROD-002', 'Juego de desarmadores 6 pzas', 'Puntas plana y estrella',       'Juego',  320.00, 25, 1, 1, CURRENT_TIMESTAMP, 1),
-    (2,  1,  'PROD-003', 'Taladro percutor 650W',        'Portabrocas 1/2 pulgada',       'Pieza', 1450.00, 15, 1, 1, CURRENT_TIMESTAMP, 1),
-    (2,  4,  'PROD-004', 'Esmeriladora angular 4-1/2"',  'Velocidad variable',            'Pieza', 1680.00, 12, 1, 1, CURRENT_TIMESTAMP, 1),
-    (2,  5,  'PROD-005', 'Sierra circular 7-1/4"',       'Incluye disco de corte',        'Pieza', 2100.00, 10, 1, 1, CURRENT_TIMESTAMP, 1),
-    (6,  9,  'PROD-006', 'Ancla expansiva 3/8"',         'Caja con 50 piezas',            'Caja',   420.00, 30, 1, 1, CURRENT_TIMESTAMP, 1),
-    (10, 8,  'PROD-007', 'Silicona transparente 300 ml', 'Sellador multipropósito',       'Pieza',   95.00, 60, 1, 1, CURRENT_TIMESTAMP, 1),
-    (7,  7,  'PROD-008', 'Respirador media cara',        'Incluye dos filtros',           'Pieza',  540.00, 20, 1, 1, CURRENT_TIMESTAMP, 1),
-    (9,  10, 'PROD-009', 'Cemento gris 50 kg',           'Uso general en construcción',   'Saco',   280.00, 50, 1, 1, CURRENT_TIMESTAMP, 1),
-    (2,  6,  'PROD-010', 'Rotomartillo SDS Plus 800W',   'Empuñadura antivibración',      'Pieza', 2650.00,  8, 1, 1, CURRENT_TIMESTAMP, 1);
+    (1,  3,  'PROD-001', 'Martillo de uña 16 oz',        'Mango de fibra de vidrio',      'Pieza',  185.50, 40, 1, 1, CURRENT_TIMESTAMP),
+    (1,  2,  'PROD-002', 'Juego de desarmadores 6 pzas', 'Puntas plana y estrella',       'Juego',  320.00, 25, 1, 1, CURRENT_TIMESTAMP),
+    (2,  1,  'PROD-003', 'Taladro percutor 650W',        'Portabrocas 1/2 pulgada',       'Pieza', 1450.00, 15, 1, 1, CURRENT_TIMESTAMP),
+    (2,  4,  'PROD-004', 'Esmeriladora angular 4-1/2"',  'Velocidad variable',            'Pieza', 1680.00, 12, 1, 1, CURRENT_TIMESTAMP),
+    (2,  5,  'PROD-005', 'Sierra circular 7-1/4"',       'Incluye disco de corte',        'Pieza', 2100.00, 10, 1, 1, CURRENT_TIMESTAMP),
+    (6,  9,  'PROD-006', 'Ancla expansiva 3/8"',         'Caja con 50 piezas',            'Caja',   420.00, 30, 1, 1, CURRENT_TIMESTAMP),
+    (10, 8,  'PROD-007', 'Silicona transparente 300 ml', 'Sellador multipropósito',       'Pieza',   95.00, 60, 1, 1, CURRENT_TIMESTAMP),
+    (7,  7,  'PROD-008', 'Respirador media cara',        'Incluye dos filtros',           'Pieza',  540.00, 20, 1, 1, CURRENT_TIMESTAMP),
+    (9,  10, 'PROD-009', 'Cemento gris 50 kg',           'Uso general en construcción',   'Saco',   280.00, 50, 1, 1, CURRENT_TIMESTAMP),
+    (2,  6,  'PROD-010', 'Rotomartillo SDS Plus 800W',   'Empuñadura antivibración',      'Pieza', 2650.00,  8, 1, 1, CURRENT_TIMESTAMP);
 
 INSERT INTO historico_producto
     (IdProducto, Accion, PrecioAnterior, PrecioNuevo, StockAnterior, StockNuevo, Detalle, IdEmpleadoResponsable)
@@ -217,3 +213,52 @@ UNION ALL
 SELECT 'marca', IdMarca, UsuarioCreacion FROM marca
 UNION ALL
 SELECT 'producto', IdProducto, UsuarioCreacion FROM producto;
+
+-- ============================================================
+-- MIGRACIÓN DE INSTALACIONES EXISTENTES
+-- La auditoría estándar (UsuarioCreacion/UsuarioModificacion/UsuarioBaja)
+-- reemplaza a IdEmpleadoResponsable en categoria, marca y producto.
+-- La columna se conserva únicamente en historico_producto.
+-- Es idempotente: en una base nueva no hace cambios.
+-- ============================================================
+SET @sql = (
+    SELECT IF(
+        (SELECT COUNT(*) FROM information_schema.COLUMNS
+          WHERE TABLE_SCHEMA = 'bdproductos'
+            AND TABLE_NAME = 'categoria'
+            AND COLUMN_NAME = 'IdEmpleadoResponsable') > 0,
+        'ALTER TABLE categoria DROP COLUMN IdEmpleadoResponsable',
+        'SELECT 1'
+    )
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @sql = (
+    SELECT IF(
+        (SELECT COUNT(*) FROM information_schema.COLUMNS
+          WHERE TABLE_SCHEMA = 'bdproductos'
+            AND TABLE_NAME = 'marca'
+            AND COLUMN_NAME = 'IdEmpleadoResponsable') > 0,
+        'ALTER TABLE marca DROP COLUMN IdEmpleadoResponsable',
+        'SELECT 1'
+    )
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @sql = (
+    SELECT IF(
+        (SELECT COUNT(*) FROM information_schema.COLUMNS
+          WHERE TABLE_SCHEMA = 'bdproductos'
+            AND TABLE_NAME = 'producto'
+            AND COLUMN_NAME = 'IdEmpleadoResponsable') > 0,
+        'ALTER TABLE producto DROP COLUMN IdEmpleadoResponsable',
+        'SELECT 1'
+    )
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;

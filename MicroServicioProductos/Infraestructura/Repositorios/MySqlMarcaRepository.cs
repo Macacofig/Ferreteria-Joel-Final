@@ -13,7 +13,7 @@ public sealed class MySqlMarcaRepository : IRepositoryMarca
         FechaRegistro, FechaActualizacion,
         UsuarioCreacion, FechaCreacion,
         UsuarioModificacion, FechaModificacion,
-        UsuarioBaja, FechaBaja, IdEmpleadoResponsable";
+        UsuarioBaja, FechaBaja";
 
     private readonly IMySqlUnitOfWork _unidad;
 
@@ -128,13 +128,13 @@ public sealed class MySqlMarcaRepository : IRepositoryMarca
                  FechaRegistro, FechaActualizacion,
                  UsuarioCreacion, FechaCreacion,
                  UsuarioModificacion, FechaModificacion,
-                 UsuarioBaja, FechaBaja, IdEmpleadoResponsable)
+                 UsuarioBaja, FechaBaja)
             VALUES
                 (@nombre, @paisOrigen, @estado,
                  @fechaRegistro, @fechaActualizacion,
                  @usuarioCreacion, @fechaCreacion,
                  @usuarioModificacion, @fechaModificacion,
-                 @usuarioBaja, @fechaBaja, @idEmpleadoResponsable);
+                 @usuarioBaja, @fechaBaja);
             SELECT LAST_INSERT_ID();";
 
         using MySqlCommand command = CrearComando(query);
@@ -150,8 +150,6 @@ public sealed class MySqlMarcaRepository : IRepositoryMarca
         AgregarParametro(command, "@fechaModificacion", marca.FechaModificacion);
         AgregarParametro(command, "@usuarioBaja", marca.UsuarioBaja);
         AgregarParametro(command, "@fechaBaja", marca.FechaBaja);
-        AgregarParametro(
-            command, "@idEmpleadoResponsable", marca.IdEmpleadoResponsable);
 
         object? id = await command.ExecuteScalarAsync(ct);
 
@@ -169,8 +167,7 @@ public sealed class MySqlMarcaRepository : IRepositoryMarca
                 Estado = @estado,
                 FechaActualizacion = @fechaActualizacion,
                 UsuarioModificacion = @usuarioModificacion,
-                FechaModificacion = @fechaModificacion,
-                IdEmpleadoResponsable = @idEmpleadoResponsable
+                FechaModificacion = @fechaModificacion
             WHERE IdMarca = @id AND Estado = 1";
 
         using MySqlCommand command = CrearComando(query);
@@ -182,8 +179,6 @@ public sealed class MySqlMarcaRepository : IRepositoryMarca
         AgregarParametro(command, "@fechaActualizacion", marca.FechaActualizacion);
         AgregarParametro(command, "@usuarioModificacion", marca.UsuarioModificacion);
         AgregarParametro(command, "@fechaModificacion", marca.FechaModificacion);
-        AgregarParametro(
-            command, "@idEmpleadoResponsable", marca.IdEmpleadoResponsable);
 
         return await command.ExecuteNonQueryAsync(ct) > 0;
     }
@@ -200,8 +195,7 @@ public sealed class MySqlMarcaRepository : IRepositoryMarca
                 UsuarioModificacion = @usuario,
                 FechaModificacion = @ahora,
                 UsuarioBaja = @usuario,
-                FechaBaja = @ahora,
-                IdEmpleadoResponsable = @usuario
+                FechaBaja = @ahora
             WHERE IdMarca = @id AND Estado = 1";
 
         using MySqlCommand command = CrearComando(query);
@@ -229,8 +223,7 @@ public sealed class MySqlMarcaRepository : IRepositoryMarca
                 UsuarioModificacion = @usuario,
                 FechaModificacion = @ahora,
                 UsuarioBaja = NULL,
-                FechaBaja = NULL,
-                IdEmpleadoResponsable = @usuario
+                FechaBaja = NULL
             WHERE IdMarca = @id AND Estado = 0";
 
         using MySqlCommand command = CrearComando(query);
@@ -347,8 +340,7 @@ public sealed class MySqlMarcaRepository : IRepositoryMarca
         UsuarioModificacion = LeerEntero(reader, "UsuarioModificacion"),
         FechaModificacion = LeerFecha(reader, "FechaModificacion"),
         UsuarioBaja = LeerEntero(reader, "UsuarioBaja"),
-        FechaBaja = LeerFecha(reader, "FechaBaja"),
-        IdEmpleadoResponsable = LeerEntero(reader, "IdEmpleadoResponsable")
+        FechaBaja = LeerFecha(reader, "FechaBaja")
     };
 
     private static int? LeerEntero(MySqlDataReader reader, string columna) =>

@@ -148,8 +148,7 @@ public sealed class ServicioProductos : IServicioProductos
             Estado = 1,
             FechaRegistro = ahora,
             FechaCreacion = ahora,
-            UsuarioCreacion = idEmpleado,
-            IdEmpleadoResponsable = idEmpleado
+            UsuarioCreacion = idEmpleado
         };
 
         return await EjecutarConTransaccionAsync(async token =>
@@ -229,8 +228,7 @@ public sealed class ServicioProductos : IServicioProductos
             UsuarioCreacion = actual.UsuarioCreacion,
             FechaCreacion = actual.FechaCreacion,
             UsuarioModificacion = idEmpleado,
-            FechaModificacion = ahora,
-            IdEmpleadoResponsable = idEmpleado
+            FechaModificacion = ahora
         };
 
         return await EjecutarConTransaccionAsync(async token =>

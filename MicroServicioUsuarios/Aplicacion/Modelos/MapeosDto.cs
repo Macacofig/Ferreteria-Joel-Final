@@ -24,8 +24,7 @@ namespace FERRETERIA__Joel.Aplicacion.Modelos
                 CorreoElectronico = empleado.CorreoElectronico,
                 Estado = empleado.Estado,
                 FechaRegistro = empleado.FechaRegistro,
-                FechaActualizacion = empleado.FechaActualizacion,
-                IdEmpleadoResponsable = empleado.IdEmpleadoResponsable
+                FechaActualizacion = empleado.FechaActualizacion
             };
         }
     }
