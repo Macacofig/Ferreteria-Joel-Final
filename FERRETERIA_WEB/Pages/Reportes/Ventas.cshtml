@@ -60,7 +60,7 @@
         <section class="reportes-meta fj-card">
             <div><span class="reportes-meta-etiqueta">CRITERIOS</span><strong>@Model.Reporte.Filtro.FiltroTexto</strong></div>
             <div><span class="reportes-meta-etiqueta">GENERADO POR</span><strong>@Model.Reporte.GeneradoPor</strong></div>
-            <div><span class="reportes-meta-etiqueta">EMISIÓN</span><strong>@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</strong></div>
+            <div><span class="reportes-meta-etiqueta">EMISIÓN (BOLIVIA)</span><strong>@Model.Reporte.GeneradoEl.ToString("dd/MM/yyyy HH:mm")</strong></div>
         </section>
 
         <section class="reportes-resumen">
@@ -92,13 +92,14 @@
                             <th>DESCRIPCIÓN</th>
                             <th>MARCA</th>
                             <th>CATEGORÍA</th>
+                            <th>STOCK</th>
                         </tr>
                     </thead>
                     <tbody>
                         @if (Model.Reporte.Lineas.Count == 0)
                         {
                             <tr>
-                                <td colspan="6" style="text-align: center; color: #64748b; padding: 2.5rem;">
+                                <td colspan="7" style="text-align: center; color: #64748b; padding: 2.5rem;">
                                     No se encontraron productos que coincidan con los criterios seleccionados.
                                 </td>
                             </tr>
@@ -114,6 +115,7 @@
                                     <td>@fila.Descripcion</td>
                                     <td>@fila.Marca</td>
                                     <td>@fila.Categoria</td>
+                                    <td>@fila.CantidadStock</td>
                                 </tr>
                             }
                         }

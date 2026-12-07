@@ -44,7 +44,6 @@
         public sbyte Estado { get; init; }
         public DateTime FechaRegistro { get; init; }
         public DateTime? FechaActualizacion { get; init; }
-        public int? IdEmpleadoResponsable { get; init; }
     }
 
     public class LoginResponse

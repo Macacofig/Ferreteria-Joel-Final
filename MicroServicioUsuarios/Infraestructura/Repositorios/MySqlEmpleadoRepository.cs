@@ -39,7 +39,12 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
             Estado,
             FechaRegistro,
             FechaActualizacion,
-            IdEmpleadoResponsable";
+            UsuarioCreacion,
+            FechaCreacion,
+            UsuarioModificacion,
+            FechaModificacion,
+            UsuarioBaja,
+            FechaBaja";
 
         /// <summary>
         /// Proyección del flujo de activación: incluye el token y su vigencia,
@@ -61,7 +66,12 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
             Estado,
             FechaRegistro,
             FechaActualizacion,
-            IdEmpleadoResponsable";
+            UsuarioCreacion,
+            FechaCreacion,
+            UsuarioModificacion,
+            FechaModificacion,
+            UsuarioBaja,
+            FechaBaja";
 
         /// <summary>
         /// Proyección de credenciales: se usa únicamente en el proceso de
@@ -84,7 +94,12 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
             Estado,
             FechaRegistro,
             FechaActualizacion,
-            IdEmpleadoResponsable";
+            UsuarioCreacion,
+            FechaCreacion,
+            UsuarioModificacion,
+            FechaModificacion,
+            UsuarioBaja,
+            FechaBaja";
 
         private readonly IDbConnectionFactory _connectionFactory;
 
@@ -122,7 +137,6 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
                     TokenExpira,
                     TokenUsado,
                     Estado,
-                    IdEmpleadoResponsable,
                     UsuarioCreacion,
                     FechaCreacion,
                     UsuarioModificacion,
@@ -143,7 +157,6 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
                     @tokenExpira,
                     @tokenUsado,
                     @estado,
-                    @idEmpleadoResponsable,
                     @usuarioCreacion,
                     @fechaCreacion,
                     @usuarioModificacion,
@@ -183,15 +196,8 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
             command.Parameters.AddWithValue("@tokenUsado", empleado.TokenUsado);
             command.Parameters.AddWithValue("@estado", empleado.Estado);
             command.Parameters.AddWithValue(
-                "@idEmpleadoResponsable",
-                (object?)empleado.IdEmpleadoResponsable ?? DBNull.Value);
-            command.Parameters.AddWithValue(
                 "@usuarioCreacion",
-                empleado.UsuarioCreacion.HasValue
-                    ? empleado.UsuarioCreacion.Value
-                    : empleado.IdEmpleadoResponsable.HasValue
-                        ? empleado.IdEmpleadoResponsable.Value
-                        : DBNull.Value);
+                (object?)empleado.UsuarioCreacion ?? DBNull.Value);
             command.Parameters.AddWithValue("@fechaCreacion", DateTime.Now);
             command.Parameters.AddWithValue(
                 "@usuarioModificacion",
@@ -512,7 +518,6 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
                     Telefono = @telefono,
                     CorreoElectronico = @correoElectronico,
                     FechaActualizacion = CURRENT_TIMESTAMP,
-                    IdEmpleadoResponsable = @idEmpleadoResponsable,
                     UsuarioModificacion = @idEmpleadoResponsable,
                     FechaModificacion = CURRENT_TIMESTAMP
                 WHERE IdEmpleado = @id";
@@ -565,7 +570,6 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
                 SET
                     Estado = @estado,
                     FechaActualizacion = CURRENT_TIMESTAMP,
-                    IdEmpleadoResponsable = @idEmpleadoResponsable,
                     UsuarioModificacion = @idEmpleadoResponsable,
                     FechaModificacion = CURRENT_TIMESTAMP,
                     UsuarioBaja = CASE WHEN @estado = 0 THEN @idEmpleadoResponsable ELSE NULL END,
@@ -764,9 +768,12 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
                 FechaActualizacion = reader["FechaActualizacion"] == DBNull.Value
                     ? null
                     : reader.GetDateTime("FechaActualizacion"),
-                IdEmpleadoResponsable = reader["IdEmpleadoResponsable"] == DBNull.Value
-                    ? null
-                    : reader.GetInt32("IdEmpleadoResponsable")
+                UsuarioCreacion = ObtenerEnteroNulo(reader, "UsuarioCreacion"),
+                FechaCreacion = ObtenerFecha(reader, "FechaCreacion"),
+                UsuarioModificacion = ObtenerEnteroNulo(reader, "UsuarioModificacion"),
+                FechaModificacion = ObtenerFecha(reader, "FechaModificacion"),
+                UsuarioBaja = ObtenerEnteroNulo(reader, "UsuarioBaja"),
+                FechaBaja = ObtenerFecha(reader, "FechaBaja")
             };
         }
 
@@ -822,6 +829,25 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
             return reader.IsDBNull(ordinal)
                 ? null
                 : reader.GetDateTime(ordinal);
+        }
+
+        /// <summary>
+        /// Lee un entero nullable que puede no estar en la proyección.
+        /// </summary>
+        private static int? ObtenerEnteroNulo(
+            MySqlDataReader reader,
+            string columna)
+        {
+            if (!TieneColumna(reader, columna))
+            {
+                return null;
+            }
+
+            int ordinal = reader.GetOrdinal(columna);
+
+            return reader.IsDBNull(ordinal)
+                ? null
+                : Convert.ToInt32(reader.GetValue(ordinal));
         }
 
         /// <summary>

@@ -25,8 +25,7 @@ public sealed record CategoriaResponse(
     int? UsuarioModificacion,
     DateTime? FechaModificacion,
     int? UsuarioBaja,
-    DateTime? FechaBaja,
-    int? IdEmpleadoResponsable);
+    DateTime? FechaBaja);
 
 /// <summary>Traducción entre <see cref="Categoria"/> y su DTO de respuesta.</summary>
 public static class MapeosCategoria
@@ -44,6 +43,5 @@ public static class MapeosCategoria
         categoria.UsuarioModificacion,
         categoria.FechaModificacion,
         categoria.UsuarioBaja,
-        categoria.FechaBaja,
-        categoria.IdEmpleadoResponsable);
+        categoria.FechaBaja);
 }

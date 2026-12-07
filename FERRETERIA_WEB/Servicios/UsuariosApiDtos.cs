@@ -44,8 +44,6 @@ namespace FERRETERIA__Joel.Servicios
 
         public DateTime? FechaActualizacion { get; set; }
 
-        public int? IdEmpleadoResponsable { get; set; }
-
         public string NombreCompleto => $"{Nombre} {Apellido}".Trim();
     }
 

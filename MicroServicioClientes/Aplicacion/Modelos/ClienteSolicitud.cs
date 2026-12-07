@@ -3,7 +3,7 @@ namespace MicroServicioClientes.Aplicacion.Modelos;
 /// <summary>Datos que envía el front para registrar o editar un cliente.</summary>
 public sealed record ClienteSolicitud
 {
-    /// <summary>Número de cédula de identidad (solo dígitos). Opcional.</summary>
+    /// <summary>Número de cédula de identidad (solo dígitos). Obligatorio.</summary>
     public int? Ci { get; init; }
 
     /// <summary>Extensión de la cédula (por ejemplo LP, CB). Opcional.</summary>

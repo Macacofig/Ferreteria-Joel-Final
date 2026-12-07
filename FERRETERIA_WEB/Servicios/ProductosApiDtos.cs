@@ -62,8 +62,6 @@ namespace FERRETERIA__Joel.Servicios
         public int? UsuarioBaja { get; set; }
 
         public DateTime? FechaBaja { get; set; }
-
-        public int? IdEmpleadoResponsable { get; set; }
     }
 
     public class CategoriaApi
@@ -93,8 +91,6 @@ namespace FERRETERIA__Joel.Servicios
         public int? UsuarioBaja { get; set; }
 
         public DateTime? FechaBaja { get; set; }
-
-        public int? IdEmpleadoResponsable { get; set; }
     }
 
     public class MarcaApi
@@ -122,8 +118,6 @@ namespace FERRETERIA__Joel.Servicios
         public int? UsuarioBaja { get; set; }
 
         public DateTime? FechaBaja { get; set; }
-
-        public int? IdEmpleadoResponsable { get; set; }
     }
 
     public class HistoricoProductoApi

@@ -27,6 +27,35 @@ public sealed class MySqlVentaRepository : IRepositorioVenta
         return command;
     }
 
+    public async Task<IReadOnlyList<VentaProductoResumen>> ResumirPorProductoAsync(
+        int cantidadMinima, string metodoPago, CancellationToken ct = default)
+    {
+        // Filtra cada detalle antes de agrupar. Prorratea descuentos de cabecera
+        // para que el importe refleje lo efectivamente cobrado, no el subtotal.
+        const string sql = """
+            SELECT d.CodigoProducto AS Codigo, MAX(d.NombreProducto) AS Producto,
+                   SUM(d.Cantidad) AS CantidadTotal,
+                   ROUND(SUM(d.TotalProducto * v.MontoTotal / NULLIF(v.MontoSubtotal, 0)), 2) AS TotalRecaudado
+            FROM venta v
+            INNER JOIN detalle_venta d ON d.IdVenta = v.IdVenta
+            WHERE v.EstadoVenta = 'Registrada' AND v.outbox_estado = 'Completado'
+              AND v.EstadoPago = 'Pagado' AND v.MetodoPago = @metodo
+              AND d.Cantidad > @cantidad
+            GROUP BY d.CodigoProducto
+            ORDER BY TotalRecaudado DESC, Codigo ASC
+            """;
+        using var command = CrearComando(sql);
+        command.Parameters.AddWithValue("@metodo", metodoPago);
+        command.Parameters.AddWithValue("@cantidad", cantidadMinima);
+        using var reader = await command.ExecuteReaderAsync(ct);
+        var filas = new List<VentaProductoResumen>();
+        while (await reader.ReadAsync(ct))
+            filas.Add(new VentaProductoResumen(
+                reader.GetString(0), reader.GetString(1), Convert.ToInt32(reader.GetValue(2)),
+                reader.IsDBNull(3) ? 0 : reader.GetDecimal(3)));
+        return filas;
+    }
+
     public async Task<int> InsertarAsync(
         Venta venta,
         IReadOnlyList<DetalleVenta> detalles,
@@ -38,14 +67,14 @@ public sealed class MySqlVentaRepository : IRepositorioVenta
                 CodigoVenta, EstadoVenta, IdCliente, NombreCliente, CiCliente,
                 MetodoPago, EstadoPago, MontoSubtotal, MontoDescuento,
                 DescuentoDetalle, MontoTotal, FechaRegistro, FechaActualizacion,
-                IdEmpleadoResponsable, NombreEmpleadoResponsable, outbox_estado
+                UsuarioCreacion, NombreEmpleadoResponsable, outbox_estado
             )
             VALUES
             (
                 @codigoVenta, @estadoVenta, @idCliente, @nombreCliente, @ciCliente,
                 @metodoPago, @estadoPago, @montoSubtotal, @montoDescuento,
                 @descuentoDetalle, @montoTotal, @fechaRegistro, @fechaActualizacion,
-                @idEmpleadoResponsable, @nombreEmpleadoResponsable, @outboxEstado
+                @usuarioCreacion, @nombreEmpleadoResponsable, @outboxEstado
             )";
 
         using MySqlCommand command = CrearComando(query);
@@ -67,7 +96,7 @@ public sealed class MySqlVentaRepository : IRepositorioVenta
         command.Parameters.AddWithValue(
             "@fechaActualizacion", (object?)venta.FechaActualizacion ?? DBNull.Value);
         command.Parameters.AddWithValue(
-            "@idEmpleadoResponsable", venta.IdEmpleadoResponsable);
+            "@usuarioCreacion", (object?)venta.UsuarioCreacion ?? DBNull.Value);
         command.Parameters.AddWithValue(
             "@nombreEmpleadoResponsable", venta.NombreEmpleadoResponsable);
         command.Parameters.AddWithValue("@outboxEstado", venta.OutboxEstado);
@@ -146,7 +175,8 @@ public sealed class MySqlVentaRepository : IRepositorioVenta
                    MontoDescuento, DescuentoDetalle, MontoTotal, FechaRegistro,
                    FechaActualizacion, FechaAnulacion, MotivoAnulacion,
                    IdEmpleadoAnulacion, NombreEmpleadoAnulacion,
-                   IdEmpleadoResponsable, NombreEmpleadoResponsable, outbox_estado
+                   UsuarioCreacion, UsuarioModificacion, UsuarioBaja, FechaBaja,
+                   NombreEmpleadoResponsable, outbox_estado
             FROM venta
             WHERE IdVenta = @id
             LIMIT 1";
@@ -169,7 +199,8 @@ public sealed class MySqlVentaRepository : IRepositorioVenta
                    MontoDescuento, DescuentoDetalle, MontoTotal, FechaRegistro,
                    FechaActualizacion, FechaAnulacion, MotivoAnulacion,
                    IdEmpleadoAnulacion, NombreEmpleadoAnulacion,
-                   IdEmpleadoResponsable, NombreEmpleadoResponsable, outbox_estado
+                   UsuarioCreacion, UsuarioModificacion, UsuarioBaja, FechaBaja,
+                   NombreEmpleadoResponsable, outbox_estado
             FROM venta
             ORDER BY FechaRegistro DESC, IdVenta DESC";
 
@@ -252,6 +283,9 @@ public sealed class MySqlVentaRepository : IRepositorioVenta
                 NombreEmpleadoAnulacion = @nombreEmpleado,
                 FechaAnulacion = @fecha,
                 FechaActualizacion = @fecha,
+                UsuarioModificacion = @idEmpleado,
+                UsuarioBaja = @idEmpleado,
+                FechaBaja = @fecha,
                 outbox_estado = 'Completado'
             WHERE IdVenta = @id
               AND EstadoVenta = 'Registrada'";
@@ -308,7 +342,10 @@ public sealed class MySqlVentaRepository : IRepositorioVenta
         MotivoAnulacion = TextoNulo(reader, "MotivoAnulacion"),
         IdEmpleadoAnulacion = EnteroNulo(reader, "IdEmpleadoAnulacion"),
         NombreEmpleadoAnulacion = TextoNulo(reader, "NombreEmpleadoAnulacion"),
-        IdEmpleadoResponsable = Convert.ToInt32(reader["IdEmpleadoResponsable"]),
+        UsuarioCreacion = EnteroNulo(reader, "UsuarioCreacion"),
+        UsuarioModificacion = EnteroNulo(reader, "UsuarioModificacion"),
+        UsuarioBaja = EnteroNulo(reader, "UsuarioBaja"),
+        FechaBaja = FechaNula(reader, "FechaBaja"),
         NombreEmpleadoResponsable = Texto(reader, "NombreEmpleadoResponsable"),
         OutboxEstado = Texto(reader, "outbox_estado")
     };

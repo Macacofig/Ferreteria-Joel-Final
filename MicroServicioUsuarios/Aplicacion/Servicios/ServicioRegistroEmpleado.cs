@@ -116,9 +116,6 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
                 TokenUsado = false,
                 Estado = EstadoEmpleado.PendienteActivacion,
                 FechaRegistro = DateTime.Now,
-                IdEmpleadoResponsable = _contextoUsuario.IdEmpleado > 0
-                    ? _contextoUsuario.IdEmpleado
-                    : null,
                 UsuarioCreacion = _contextoUsuario.IdEmpleado > 0
                     ? _contextoUsuario.IdEmpleado
                     : null,

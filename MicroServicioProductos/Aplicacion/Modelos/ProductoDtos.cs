@@ -42,8 +42,7 @@ public sealed record ProductoResponse(
     int? UsuarioModificacion,
     DateTime? FechaModificacion,
     int? UsuarioBaja,
-    DateTime? FechaBaja,
-    int? IdEmpleadoResponsable);
+    DateTime? FechaBaja);
 
 /// <summary>Traducción entre <see cref="Producto"/> y su DTO de respuesta.</summary>
 public static class MapeosProducto
@@ -68,6 +67,5 @@ public static class MapeosProducto
         producto.UsuarioModificacion,
         producto.FechaModificacion,
         producto.UsuarioBaja,
-        producto.FechaBaja,
-        producto.IdEmpleadoResponsable);
+        producto.FechaBaja);
 }

@@ -46,6 +46,19 @@ public sealed class ServicioVentas : IServicioVentas
             $"Se encontraron {listado.Count} venta(s).");
     }
 
+    public async Task<Result<IReadOnlyList<VentaProductoResumen>>> ResumirPorProductoAsync(
+        int cantidadMinima, string metodoPago, CancellationToken ct = default)
+    {
+        string? metodo = new[] { "Efectivo", "Tarjeta", "Transferencia" }
+            .FirstOrDefault(m => string.Equals(m, metodoPago?.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (cantidadMinima < 0 || metodo is null)
+            return Result.Fallo<IReadOnlyList<VentaProductoResumen>>(
+                "La cantidad debe ser no negativa y el medio de cobro válido.");
+
+        return Result.Ok(await _creadorVentas.CrearRepositorio()
+            .ResumirPorProductoAsync(cantidadMinima, metodo, ct));
+    }
+
     public async Task<Result<DetalleVentaDto>> ObtenerDetalleAsync(
         int idVenta,
         CancellationToken ct = default)

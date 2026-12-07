@@ -5,6 +5,9 @@ namespace MicroServicioVentas.Dominio.Puertos;
 /// <summary>Puerto de salida para la tabla de negocio venta.</summary>
 public interface IRepositorioVenta
 {
+    Task<IReadOnlyList<VentaProductoResumen>> ResumirPorProductoAsync(
+        int cantidadMinima, string metodoPago, CancellationToken ct = default);
+
     Task<int> InsertarAsync(
         Venta venta,
         IReadOnlyList<DetalleVenta> detalles,

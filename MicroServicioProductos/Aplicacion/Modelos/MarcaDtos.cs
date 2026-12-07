@@ -22,8 +22,7 @@ public sealed record MarcaResponse(
     int? UsuarioModificacion,
     DateTime? FechaModificacion,
     int? UsuarioBaja,
-    DateTime? FechaBaja,
-    int? IdEmpleadoResponsable);
+    DateTime? FechaBaja);
 
 /// <summary>Traducción entre <see cref="Marca"/> y su DTO de respuesta.</summary>
 public static class MapeosMarca
@@ -40,6 +39,5 @@ public static class MapeosMarca
         marca.UsuarioModificacion,
         marca.FechaModificacion,
         marca.UsuarioBaja,
-        marca.FechaBaja,
-        marca.IdEmpleadoResponsable);
+        marca.FechaBaja);
 }

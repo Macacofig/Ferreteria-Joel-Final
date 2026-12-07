@@ -49,7 +49,14 @@ public sealed class Venta
 
     public string? NombreEmpleadoAnulacion { get; set; }
 
-    public int IdEmpleadoResponsable { get; set; }
+    /// <summary>Auditoría estándar: id del empleado de la sesión.</summary>
+    public int? UsuarioCreacion { get; set; }
+
+    public int? UsuarioModificacion { get; set; }
+
+    public int? UsuarioBaja { get; set; }
+
+    public DateTime? FechaBaja { get; set; }
 
     public string NombreEmpleadoResponsable { get; set; } = string.Empty;
 

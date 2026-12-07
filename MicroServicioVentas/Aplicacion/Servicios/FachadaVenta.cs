@@ -135,7 +135,7 @@ public sealed class FachadaVenta : IFachadaVenta
             MontoTotal = datos.Calculo.Total,
             FechaRegistro = ahora,
             FechaActualizacion = ahora,
-            IdEmpleadoResponsable = idEmpleado,
+            UsuarioCreacion = idEmpleado,
             NombreEmpleadoResponsable = nombreEmpleado,
             OutboxEstado = EstadosOutboxVenta.Pendiente
         };

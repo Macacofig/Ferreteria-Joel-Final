@@ -77,8 +77,7 @@ public sealed class ServicioMarcas : IServicioMarcas
             Estado = 1,
             FechaRegistro = ahora,
             FechaCreacion = ahora,
-            UsuarioCreacion = idEmpleado,
-            IdEmpleadoResponsable = idEmpleado
+            UsuarioCreacion = idEmpleado
         };
 
         short idMarca = await _marcas.InsertarMarcaAsync(marca, ct);
@@ -132,8 +131,7 @@ public sealed class ServicioMarcas : IServicioMarcas
             UsuarioModificacion = idEmpleado,
             FechaModificacion = ahora,
             UsuarioBaja = actual.UsuarioBaja,
-            FechaBaja = actual.FechaBaja,
-            IdEmpleadoResponsable = idEmpleado
+            FechaBaja = actual.FechaBaja
         };
 
         bool guardado = await _marcas.ActualizarMarcaAsync(actualizada, ct);

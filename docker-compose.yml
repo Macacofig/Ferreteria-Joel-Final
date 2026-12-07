@@ -35,6 +35,8 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_USUARIOS_ROOT_PASSWORD:?defina MYSQL_USUARIOS_ROOT_PASSWORD en .env}
       MYSQL_DATABASE: bdusuarios
+      TZ: America/La_Paz
+    command: ["--default-time-zone=-04:00"]
     ports:
       - "${MYSQL_USUARIOS_PUERTO:-3307}:3306"
     volumes:
@@ -59,6 +61,8 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_PRODUCTOS_ROOT_PASSWORD:?defina MYSQL_PRODUCTOS_ROOT_PASSWORD en .env}
       MYSQL_DATABASE: bdproductos
+      TZ: America/La_Paz
+    command: ["--default-time-zone=-04:00"]
     ports:
       - "${MYSQL_PRODUCTOS_PUERTO:-3308}:3306"
     volumes:
@@ -83,6 +87,8 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_VENTAS_ROOT_PASSWORD:?defina MYSQL_VENTAS_ROOT_PASSWORD en .env}
       MYSQL_DATABASE: bdventas
+      TZ: America/La_Paz
+    command: ["--default-time-zone=-04:00"]
     ports:
       - "${MYSQL_VENTAS_PUERTO:-3310}:3306"
     volumes:
@@ -104,6 +110,8 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_REPORTES_ROOT_PASSWORD:?defina MYSQL_REPORTES_ROOT_PASSWORD en .env}
       MYSQL_DATABASE: bdreportes
+      TZ: America/La_Paz
+    command: ["--default-time-zone=-04:00"]
     ports:
       - "${MYSQL_REPORTES_PUERTO:-3309}:3306"
     volumes:
@@ -129,6 +137,7 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USUARIO:-ferreteria}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_CLAVE:?defina RABBITMQ_CLAVE en .env}
+      TZ: America/La_Paz
     ports:
       - "${RABBITMQ_PUERTO:-5672}:5672"
       - "${RABBITMQ_MANAGEMENT_PUERTO:-15672}:15672"
@@ -150,10 +159,12 @@ services:
     image: postgres:16-alpine
     container_name: ferreteria-postgres-clientes
     restart: unless-stopped
+    command: ["postgres", "-c", "timezone=America/La_Paz"]
     environment:
       POSTGRES_DB: bdclientes
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_CLIENTES_PASSWORD:?defina POSTGRES_CLIENTES_PASSWORD en .env}
+      TZ: America/La_Paz
     ports:
       - "${POSTGRES_CLIENTES_PUERTO:-5433}:5432"
     volumes:
@@ -175,6 +186,8 @@ services:
     image: mongo:7
     container_name: ferreteria-mongo-proveedores
     restart: unless-stopped
+    environment:
+      - TZ=America/La_Paz
     ports:
       - "${MONGO_PROVEEDORES_PUERTO:-27018}:27017"
     volumes:
@@ -200,6 +213,7 @@ services:
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      TZ: America/La_Paz
       KC_HTTP_ENABLED: "true"
       # URL pública (navegador). El backchannel (token/JWKS) se resuelve de forma
       # dinámica por la red interna de Docker, de modo que el issuer del token
@@ -234,6 +248,7 @@ services:
       - "${MICROSERVICIO_USUARIOS_PUERTO:-5072}:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Docker
+      - TZ=America/La_Paz
       - ConnectionStrings__MySqlConnection=Server=mysql-usuarios;Database=bdusuarios;Uid=root;Pwd=${MYSQL_USUARIOS_ROOT_PASSWORD};Port=3306;
       - UrlProteccion__Clave=${URL_PROTECCION_CLAVE:?defina URL_PROTECCION_CLAVE en .env}
       # El token se emite por el backchannel interno (Keycloak resuelve el
@@ -284,6 +299,7 @@ services:
       - "${MICROSERVICIO_PRODUCTOS_PUERTO:-5071}:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Docker
+      - TZ=America/La_Paz
       - ConnectionStrings__MySqlConnection=Server=mysql-productos;Database=bdproductos;Uid=root;Pwd=${MYSQL_PRODUCTOS_ROOT_PASSWORD};Port=3306;
       - Keycloak__Authority=http://keycloak:8080/realms/ferreteria
       - Keycloak__ValidIssuers=http://keycloak:8080/realms/ferreteria,http://localhost:${KEYCLOAK_PUERTO:-8081}/realms/ferreteria
@@ -321,6 +337,7 @@ services:
       - "${MICROSERVICIO_CLIENTES_PUERTO:-5073}:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Docker
+      - TZ=America/La_Paz
       - ConnectionStrings__PostgresConnection=Host=postgres-clientes;Database=bdclientes;Username=postgres;Password=${POSTGRES_CLIENTES_PASSWORD};Port=5432;
       - Keycloak__Authority=http://keycloak:8080/realms/ferreteria
       - Keycloak__ValidIssuers=http://keycloak:8080/realms/ferreteria,http://localhost:${KEYCLOAK_PUERTO:-8081}/realms/ferreteria
@@ -352,6 +369,7 @@ services:
       - "${MICROSERVICIO_PROVEEDORES_PUERTO:-5074}:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Docker
+      - TZ=America/La_Paz
       - ConnectionStrings__MongoConnection=mongodb://mongo-proveedores:27017
       - Mongo__BaseDatos=bdproveedores
       - Keycloak__Authority=http://keycloak:8080/realms/ferreteria
@@ -386,6 +404,7 @@ services:
       - "${MICROSERVICIO_VENTAS_PUERTO:-5079}:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Docker
+      - TZ=America/La_Paz
       - ConnectionStrings__MySqlConnection=Server=mysql-ventas;Database=bdventas;Uid=root;Pwd=${MYSQL_VENTAS_ROOT_PASSWORD};Port=3306;
       - Keycloak__Authority=http://keycloak:8080/realms/ferreteria
       - Keycloak__ValidIssuers=http://keycloak:8080/realms/ferreteria,http://localhost:${KEYCLOAK_PUERTO:-8081}/realms/ferreteria
@@ -428,6 +447,7 @@ services:
       - "${MICROSERVICIO_REPORTES_PUERTO:-5080}:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Docker
+      - TZ=America/La_Paz
       - ConnectionStrings__MySqlConnection=Server=mysql-reportes;Database=bdreportes;Uid=root;Pwd=${MYSQL_REPORTES_ROOT_PASSWORD};Port=3306;
       - Keycloak__Authority=http://keycloak:8080/realms/ferreteria
       - Keycloak__ValidIssuers=http://keycloak:8080/realms/ferreteria,http://localhost:${KEYCLOAK_PUERTO:-8081}/realms/ferreteria
@@ -438,6 +458,8 @@ services:
       - RabbitMq__Clave=${RABBITMQ_CLAVE}
       - RabbitMq__Exchange=ventascanal
       - RabbitMq__Cola=reporteCola
+      - Servicios__ProductosApiUrl=http://microservicio-productos:8080/
+      - Servicios__VentasApiUrl=http://microservicio-ventas:8080/
     networks:
       - ferreteria-net
     healthcheck:
@@ -470,6 +492,7 @@ services:
       - "${APIGATEWAY_PUERTO:-5000}:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Docker
+      - TZ=America/La_Paz
       # El gateway valida el issuer interno con el que Keycloak firma el token
       # en la red de Docker (ver nota en el microservicio de usuarios); acepta
       # también el público por robustez.
@@ -502,6 +525,7 @@ services:
       - "${FRONTEND_PUERTO:-5267}:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Docker
+      - TZ=America/La_Paz
       - Servicios__UsuariosApiUrl=http://apigateway:8080
       - Servicios__ProveedoresApiUrl=http://apigateway:8080
       - Servicios__ClientesApiUrl=http://apigateway:8080

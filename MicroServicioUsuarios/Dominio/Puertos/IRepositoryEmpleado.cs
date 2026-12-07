@@ -90,7 +90,7 @@ namespace FERRETERIA__Joel.Dominio.Puertos
         /// <summary>
         /// Actualiza los datos personales de la cuenta sin tocar jamás la
         /// contraseña, el token de activación ni el estado. Registra quién
-        /// realizó la edición en <c>IdEmpleadoResponsable</c>.
+        /// realizó la edición en <c>UsuarioModificacion</c>.
         /// </summary>
         Task<bool> ActualizarDatosAsync(
             Empleado empleado,

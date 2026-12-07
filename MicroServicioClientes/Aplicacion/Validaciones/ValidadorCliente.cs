@@ -39,7 +39,7 @@ public static class ValidadorCliente
             && (ci <= 0 || !PatronCi.IsMatch(ci.ToString())))
         {
             errores[nameof(ClienteSolicitud.Ci)] =
-                "La CI debe ser un número válido de hasta 8 dígitos.";
+                "La CI es obligatoria y debe ser un número de hasta 8 dígitos.";
         }
 
         if (!string.IsNullOrWhiteSpace(solicitud.Extension) && !PatronExtension.IsMatch(solicitud.Extension))

@@ -32,8 +32,7 @@ public sealed class MySqlProductoRepository : IRepositoryProducto
         p.UsuarioModificacion,
         p.FechaModificacion,
         p.UsuarioBaja,
-        p.FechaBaja,
-        p.IdEmpleadoResponsable";
+        p.FechaBaja";
 
     private const string FromJoins = @"
         FROM producto p
@@ -205,8 +204,7 @@ public sealed class MySqlProductoRepository : IRepositoryProducto
                 CantidadStock,
                 Estado,
                 UsuarioCreacion,
-                FechaCreacion,
-                IdEmpleadoResponsable
+                FechaCreacion
             )
             VALUES
             (
@@ -220,12 +218,10 @@ public sealed class MySqlProductoRepository : IRepositoryProducto
                 @cantidadStock,
                 @estado,
                 @usuarioCreacion,
-                @fechaCreacion,
-                @idEmpleadoResponsable
+                @fechaCreacion
             )";
 
         DateTime ahora = DateTime.Now;
-        producto.UsuarioCreacion ??= producto.IdEmpleadoResponsable;
         producto.FechaCreacion ??= ahora;
         producto.FechaRegistro = ahora;
 
@@ -246,9 +242,6 @@ public sealed class MySqlProductoRepository : IRepositoryProducto
             "@usuarioCreacion",
             (object?)producto.UsuarioCreacion ?? DBNull.Value);
         command.Parameters.AddWithValue("@fechaCreacion", ahora);
-        command.Parameters.AddWithValue(
-            "@idEmpleadoResponsable",
-            (object?)producto.IdEmpleadoResponsable ?? DBNull.Value);
 
         await command.ExecuteNonQueryAsync(ct);
 
@@ -274,13 +267,11 @@ public sealed class MySqlProductoRepository : IRepositoryProducto
                 Estado = @estado,
                 FechaActualizacion = @fechaActualizacion,
                 UsuarioModificacion = @usuarioModificacion,
-                FechaModificacion = @fechaModificacion,
-                IdEmpleadoResponsable = @idEmpleadoResponsable
+                FechaModificacion = @fechaModificacion
             WHERE IdProducto = @id";
 
         DateTime ahora = DateTime.Now;
         producto.FechaActualizacion = ahora;
-        producto.UsuarioModificacion ??= producto.IdEmpleadoResponsable;
 
         using MySqlCommand command = CrearComando(query);
 
@@ -303,9 +294,6 @@ public sealed class MySqlProductoRepository : IRepositoryProducto
         command.Parameters.AddWithValue(
             "@fechaModificacion",
             (object?)producto.FechaModificacion ?? ahora);
-        command.Parameters.AddWithValue(
-            "@idEmpleadoResponsable",
-            (object?)producto.IdEmpleadoResponsable ?? DBNull.Value);
 
         return await command.ExecuteNonQueryAsync(ct) > 0;
     }
@@ -322,8 +310,7 @@ public sealed class MySqlProductoRepository : IRepositoryProducto
                 FechaBaja = @fechaBaja,
                 FechaActualizacion = @fechaActualizacion,
                 UsuarioModificacion = @usuarioBaja,
-                FechaModificacion = @fechaBaja,
-                IdEmpleadoResponsable = @idEmpleadoResponsable
+                FechaModificacion = @fechaBaja
             WHERE IdProducto = @id
               AND Estado = 1";
 
@@ -337,9 +324,6 @@ public sealed class MySqlProductoRepository : IRepositoryProducto
             (object?)usuarioBaja ?? DBNull.Value);
         command.Parameters.AddWithValue("@fechaBaja", ahora);
         command.Parameters.AddWithValue("@fechaActualizacion", ahora);
-        command.Parameters.AddWithValue(
-            "@idEmpleadoResponsable",
-            (object?)usuarioBaja ?? DBNull.Value);
 
         return await command.ExecuteNonQueryAsync(ct) > 0;
     }
@@ -360,8 +344,7 @@ public sealed class MySqlProductoRepository : IRepositoryProducto
                 FechaBaja = NULL,
                 FechaActualizacion = @ahora,
                 UsuarioModificacion = @usuario,
-                FechaModificacion = @ahora,
-                IdEmpleadoResponsable = @usuario
+                FechaModificacion = @ahora
             WHERE IdProducto = @id
               AND Estado = 0";
 
@@ -457,8 +440,7 @@ public sealed class MySqlProductoRepository : IRepositoryProducto
         UsuarioModificacion = EnteroNulo(reader, "UsuarioModificacion"),
         FechaModificacion = FechaNula(reader, "FechaModificacion"),
         UsuarioBaja = EnteroNulo(reader, "UsuarioBaja"),
-        FechaBaja = FechaNula(reader, "FechaBaja"),
-        IdEmpleadoResponsable = EnteroNulo(reader, "IdEmpleadoResponsable")
+        FechaBaja = FechaNula(reader, "FechaBaja")
     };
 
     private static string Texto(MySqlDataReader reader, string nombre) =>

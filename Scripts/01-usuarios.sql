@@ -36,7 +36,7 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- EMPLEADO
 -- Columnas de auditoría integradas:
 --   UsuarioCreacion, FechaCreacion, UsuarioModificacion,
---   FechaModificacion, UsuarioBaja, FechaBaja, IdEmpleadoResponsable.
+--   FechaModificacion, UsuarioBaja, FechaBaja.
 -- Las credenciales efectivas viven en Keycloak; la columna Contrasena
 -- conserva un hash Argon2id como respaldo.
 -- ============================================================
@@ -64,16 +64,13 @@ CREATE TABLE empleado
     FechaModificacion     DATETIME     NULL DEFAULT NULL,
     UsuarioBaja           INT          NULL DEFAULT NULL,
     FechaBaja             DATETIME     NULL DEFAULT NULL,
-    IdEmpleadoResponsable INT          NULL DEFAULT NULL,
     PRIMARY KEY (IdEmpleado),
     UNIQUE KEY UNIQUE_EMPLEADO_CORREO (CorreoElectronico),
     UNIQUE KEY UNIQUE_EMPLEADO_USUARIO (NombreUsuario),
     KEY IDX_EMPLEADO_TOKEN (TokenActivacion),
     KEY IX_empleado_usuario_creacion (UsuarioCreacion),
     KEY IX_empleado_usuario_modificacion (UsuarioModificacion),
-    KEY IX_empleado_usuario_baja (UsuarioBaja),
-    CONSTRAINT FK_empleado_responsable
-        FOREIGN KEY (IdEmpleadoResponsable) REFERENCES empleado (IdEmpleado)
+    KEY IX_empleado_usuario_baja (UsuarioBaja)
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_unicode_ci;
@@ -107,18 +104,18 @@ CREATE TABLE bitacora_sesion
 -- UsuarioCreacion = 1 (jrios) y la auditoría es numérica.
 -- ============================================================
 INSERT INTO empleado
-    (Nombre, Apellido, PrimerApellido, SegundoApellido, NombreUsuario, Rol, Telefono, CorreoElectronico, Contrasena, Estado, IdEmpleadoResponsable, UsuarioCreacion, FechaCreacion)
+    (Nombre, Apellido, PrimerApellido, SegundoApellido, NombreUsuario, Rol, Telefono, CorreoElectronico, Contrasena, Estado, UsuarioCreacion, FechaCreacion)
 VALUES
-    ('Joel',  'Ríos',       'Ríos',      NULL,       'jrios',      'Administrador', '70000001', 'joel.rios@ferreteria.com',     '$argon2id$v=19$m=19456,t=2,p=1$Z+Kb/5STembq6DWHh6ZgBg$vSM1I7ha07sC1lViQivu6mQFHo52FiCSl5zSYMFcfqI', 1, NULL, 1, CURRENT_TIMESTAMP),
-    ('María', 'López',      'López',     NULL,       'mlopez',     'EmpleadoVenta', '70000002', 'maria.lopez@ferreteria.com',   '$argon2id$v=19$m=19456,t=2,p=1$432CJ2xhzoutD3YceF5mfQ$BGAYPqa6XVk6osyHgnFTeg7pB5NL8yAK05UhDHHlRm0', 1, 1,    1, CURRENT_TIMESTAMP),
-    ('Carlos','Mendoza',    'Mendoza',   NULL,       'cmendoza',   'EmpleadoVenta', '70000003', 'carlos.mendoza@ferreteria.com','$argon2id$v=19$m=19456,t=2,p=1$UxDIBBPv5brarthGWQNkRQ$73iY2wXaUNsrAlHpXgImy3ZrigjX0q5UIPATOirSJgY', 1, 1,    1, CURRENT_TIMESTAMP),
-    ('Ana',   'Gutiérrez',  'Gutiérrez', NULL,       'agutierrez', 'EmpleadoVenta', '70000004', 'ana.gutierrez@ferreteria.com', '$argon2id$v=19$m=19456,t=2,p=1$U8EUBa0bu4tDk3f82hCdHg$D4YF8Aq9qprVM1q3lPNC9FbXdq09lQkw2dK1pnridQY', 1, 1,    1, CURRENT_TIMESTAMP),
-    ('Luis',  'Fernández',  'Fernández', NULL,       'lfernandez', 'EmpleadoVenta', '70000005', 'luis.fernandez@ferreteria.com','$argon2id$v=19$m=19456,t=2,p=1$mXiLh5CNwb1XmsPoZlCKYg$vqF5qWziDQV+EoyFtBBK9omnCnJTM6ywS78DephbAwM', 1, 1,    1, CURRENT_TIMESTAMP),
-    ('Sofía', 'Ramírez',    'Ramírez',   NULL,       'sramirez',   'EmpleadoVenta', '70000006', 'sofia.ramirez@ferreteria.com', '$argon2id$v=19$m=19456,t=2,p=1$UKLS7lcxWKbEWJvAacTqRw$b65cck9cbwNYbvCFTLly9nQfAKimKKV/PIEyGj+fvvc', 1, 1,    1, CURRENT_TIMESTAMP),
-    ('Diego', 'Torres',     'Torres',    NULL,       'dtorres',    'EmpleadoVenta', '70000007', 'diego.torres@ferreteria.com',  '$argon2id$v=19$m=19456,t=2,p=1$Rrba/l4K/4cRwn61PvA9gw$4IRRCq2JTCzsREoDcDDPqB5DczR+VrzRol4/WGyeTU4', 1, 1,    1, CURRENT_TIMESTAMP),
-    ('Lucía', 'Vargas',     'Vargas',    NULL,       'lvargas',    'EmpleadoVenta', '70000008', 'lucia.vargas@ferreteria.com',  '$argon2id$v=19$m=19456,t=2,p=1$0Fns0IHrq/Kd6krlFhsQIQ$yjXH1tZbCRCs8ZbKwoybMf4UEkZVTc/EfZGUX/yFnDo', 1, 1,    1, CURRENT_TIMESTAMP),
-    ('Pedro', 'Castillo',   'Castillo',  NULL,       'pcastillo',  'EmpleadoVenta', '70000009', 'pedro.castillo@ferreteria.com','$argon2id$v=19$m=19456,t=2,p=1$DkC+fWxOlRk1/X6aGj7e9A$a34WBFccYECQ3Ka+UwVczdl8Rn5zku1/kXvK+Yjpdsc', 1, 1,    1, CURRENT_TIMESTAMP),
-    ('Elena', 'Rojas',      'Rojas',     NULL,       'erojas',     'EmpleadoVenta', '70000010', 'elena.rojas@ferreteria.com',   '$argon2id$v=19$m=19456,t=2,p=1$6lLxKhg6camSJXMOp3SN9A$vkifcdnD0iQr6VnYP1kF05W/7N/4AcCXfrd7Olubf0o', 1, 1,    1, CURRENT_TIMESTAMP);
+    ('Joel',  'Ríos',       'Ríos',      NULL,       'jrios',      'Administrador', '70000001', 'joel.rios@ferreteria.com',     '$argon2id$v=19$m=19456,t=2,p=1$Z+Kb/5STembq6DWHh6ZgBg$vSM1I7ha07sC1lViQivu6mQFHo52FiCSl5zSYMFcfqI', 1, 1, CURRENT_TIMESTAMP),
+    ('María', 'López',      'López',     NULL,       'mlopez',     'EmpleadoVenta', '70000002', 'maria.lopez@ferreteria.com',   '$argon2id$v=19$m=19456,t=2,p=1$432CJ2xhzoutD3YceF5mfQ$BGAYPqa6XVk6osyHgnFTeg7pB5NL8yAK05UhDHHlRm0', 1, 1, CURRENT_TIMESTAMP),
+    ('Carlos','Mendoza',    'Mendoza',   NULL,       'cmendoza',   'EmpleadoVenta', '70000003', 'carlos.mendoza@ferreteria.com','$argon2id$v=19$m=19456,t=2,p=1$UxDIBBPv5brarthGWQNkRQ$73iY2wXaUNsrAlHpXgImy3ZrigjX0q5UIPATOirSJgY', 1, 1, CURRENT_TIMESTAMP),
+    ('Ana',   'Gutiérrez',  'Gutiérrez', NULL,       'agutierrez', 'EmpleadoVenta', '70000004', 'ana.gutierrez@ferreteria.com', '$argon2id$v=19$m=19456,t=2,p=1$U8EUBa0bu4tDk3f82hCdHg$D4YF8Aq9qprVM1q3lPNC9FbXdq09lQkw2dK1pnridQY', 1, 1, CURRENT_TIMESTAMP),
+    ('Luis',  'Fernández',  'Fernández', NULL,       'lfernandez', 'EmpleadoVenta', '70000005', 'luis.fernandez@ferreteria.com','$argon2id$v=19$m=19456,t=2,p=1$mXiLh5CNwb1XmsPoZlCKYg$vqF5qWziDQV+EoyFtBBK9omnCnJTM6ywS78DephbAwM', 1, 1, CURRENT_TIMESTAMP),
+    ('Sofía', 'Ramírez',    'Ramírez',   NULL,       'sramirez',   'EmpleadoVenta', '70000006', 'sofia.ramirez@ferreteria.com', '$argon2id$v=19$m=19456,t=2,p=1$UKLS7lcxWKbEWJvAacTqRw$b65cck9cbwNYbvCFTLly9nQfAKimKKV/PIEyGj+fvvc', 1, 1, CURRENT_TIMESTAMP),
+    ('Diego', 'Torres',     'Torres',    NULL,       'dtorres',    'EmpleadoVenta', '70000007', 'diego.torres@ferreteria.com',  '$argon2id$v=19$m=19456,t=2,p=1$Rrba/l4K/4cRwn61PvA9gw$4IRRCq2JTCzsREoDcDDPqB5DczR+VrzRol4/WGyeTU4', 1, 1, CURRENT_TIMESTAMP),
+    ('Lucía', 'Vargas',     'Vargas',    NULL,       'lvargas',    'EmpleadoVenta', '70000008', 'lucia.vargas@ferreteria.com',  '$argon2id$v=19$m=19456,t=2,p=1$0Fns0IHrq/Kd6krlFhsQIQ$yjXH1tZbCRCs8ZbKwoybMf4UEkZVTc/EfZGUX/yFnDo', 1, 1, CURRENT_TIMESTAMP),
+    ('Pedro', 'Castillo',   'Castillo',  NULL,       'pcastillo',  'EmpleadoVenta', '70000009', 'pedro.castillo@ferreteria.com','$argon2id$v=19$m=19456,t=2,p=1$DkC+fWxOlRk1/X6aGj7e9A$a34WBFccYECQ3Ka+UwVczdl8Rn5zku1/kXvK+Yjpdsc', 1, 1, CURRENT_TIMESTAMP),
+    ('Elena', 'Rojas',      'Rojas',     NULL,       'erojas',     'EmpleadoVenta', '70000010', 'elena.rojas@ferreteria.com',   '$argon2id$v=19$m=19456,t=2,p=1$6lLxKhg6camSJXMOp3SN9A$vkifcdnD0iQr6VnYP1kF05W/7N/4AcCXfrd7Olubf0o', 1, 1, CURRENT_TIMESTAMP);
 
 -- ============================================================
 -- MIGRACIÓN DE INSTALACIONES EXISTENTES (merge de
@@ -214,6 +211,37 @@ SET e.UsuarioBaja = CASE
 ALTER TABLE empleado MODIFY COLUMN UsuarioCreacion     INT NULL DEFAULT NULL;
 ALTER TABLE empleado MODIFY COLUMN UsuarioModificacion INT NULL DEFAULT NULL;
 ALTER TABLE empleado MODIFY COLUMN UsuarioBaja         INT NULL DEFAULT NULL;
+
+-- La auditoría estándar (UsuarioCreacion/UsuarioModificacion/UsuarioBaja)
+-- reemplaza a IdEmpleadoResponsable. Se elimina primero la FK y luego la
+-- columna; es idempotente, en una base nueva no hace cambios.
+SET @sql = (
+    SELECT IF(
+        (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS
+          WHERE CONSTRAINT_SCHEMA = 'bdusuarios'
+            AND TABLE_NAME = 'empleado'
+            AND CONSTRAINT_NAME = 'FK_empleado_responsable') > 0,
+        'ALTER TABLE empleado DROP FOREIGN KEY FK_empleado_responsable',
+        'SELECT 1'
+    )
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @sql = (
+    SELECT IF(
+        (SELECT COUNT(*) FROM information_schema.COLUMNS
+          WHERE TABLE_SCHEMA = 'bdusuarios'
+            AND TABLE_NAME = 'empleado'
+            AND COLUMN_NAME = 'IdEmpleadoResponsable') > 0,
+        'ALTER TABLE empleado DROP COLUMN IdEmpleadoResponsable',
+        'SELECT 1'
+    )
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
 
 -- ============================================================
 -- Verificación: empleados sembrados con su auditoría numérica.

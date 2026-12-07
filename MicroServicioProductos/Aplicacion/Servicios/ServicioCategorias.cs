@@ -116,8 +116,7 @@ public sealed class ServicioCategorias : IServicioCategorias
             Estado = 1,
             FechaRegistro = ahora,
             FechaCreacion = ahora,
-            UsuarioCreacion = idEmpleado,
-            IdEmpleadoResponsable = idEmpleado
+            UsuarioCreacion = idEmpleado
         };
 
         short idCategoria =
@@ -176,8 +175,7 @@ public sealed class ServicioCategorias : IServicioCategorias
             UsuarioModificacion = idEmpleado,
             FechaModificacion = ahora,
             UsuarioBaja = actual.UsuarioBaja,
-            FechaBaja = actual.FechaBaja,
-            IdEmpleadoResponsable = idEmpleado
+            FechaBaja = actual.FechaBaja
         };
 
         bool guardado =

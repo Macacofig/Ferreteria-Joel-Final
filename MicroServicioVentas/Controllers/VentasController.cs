@@ -186,6 +186,19 @@ public sealed class VentasController : ControllerBase
 
     // ===================== Ventas =====================
 
+    /// <summary>Consulta agregada para Reportes, sin una petición por cada venta.</summary>
+    [HttpGet("ventas/por-producto")]
+    public async Task<IActionResult> PorProducto(
+        [FromQuery] int cantidadMinima = 3,
+        [FromQuery] string metodoPago = "Efectivo",
+        CancellationToken ct = default)
+    {
+        var resultado = await _servicioVentas.ResumirPorProductoAsync(cantidadMinima, metodoPago, ct);
+        return resultado.EsFallo
+            ? BadRequest(new { mensaje = resultado.Error })
+            : Ok(new { filas = resultado.Valor });
+    }
+
     /// <summary>Previsualiza el cálculo (subtotal, descuentos, total).</summary>
     /// <response code="200">CalculoVentaDto</response>
     [HttpPost("ventas/calcular")]
