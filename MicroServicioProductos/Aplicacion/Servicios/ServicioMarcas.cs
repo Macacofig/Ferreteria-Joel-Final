@@ -68,7 +68,7 @@ public sealed class ServicioMarcas : IServicioMarcas
 
         DatosMarca datos = validacion.Valor!;
         int? idEmpleado = _contextoUsuario.IdEmpleadoActual;
-        DateTime ahora = DateTime.Now;
+        DateTime ahora = FechaBolivia.Ahora();
 
         Marca marca = new()
         {
@@ -116,7 +116,7 @@ public sealed class ServicioMarcas : IServicioMarcas
 
         DatosMarca datos = validacion.Valor!;
         int? idEmpleado = _contextoUsuario.IdEmpleadoActual;
-        DateTime ahora = DateTime.Now;
+        DateTime ahora = FechaBolivia.Ahora();
 
         Marca actualizada = new()
         {

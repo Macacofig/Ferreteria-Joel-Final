@@ -1,13 +1,13 @@
 using MicroServicioReportes.Aplicacion.Modelos;
 using MicroServicioReportes.Aplicacion.Puertos;
+using MicroServicioReportes.Dominio.Utilidades;
 
 namespace MicroServicioReportes.Aplicacion.Servicios;
 
 public sealed class ReportesConsultaService(IFuenteInventario inventario, IFuenteVentas ventas)
     : IReportesConsultaService
 {
-    private static DateTime AhoraBolivia() => TimeZoneInfo.ConvertTimeFromUtc(
-        DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("America/La_Paz"));
+    private static DateTime AhoraBolivia() => FechaBolivia.Ahora();
 
     public async Task<ReporteInventario> InventarioAsync(
         int stockMinimo, decimal precioMaximo, string usuario, string nombre,

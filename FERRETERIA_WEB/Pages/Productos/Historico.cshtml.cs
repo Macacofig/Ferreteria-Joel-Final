@@ -96,7 +96,7 @@ public sealed class HistoricoModel : PageModel
                 .GroupBy(empleado => empleado.IdEmpleado)
                 .ToDictionary(
                     grupo => grupo.Key,
-                    grupo => $"{grupo.First().Nombre} {grupo.First().Apellido}".Trim());
+                    grupo => grupo.First().Nombre);
         }
         catch (Exception ex)
         {

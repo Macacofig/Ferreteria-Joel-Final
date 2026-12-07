@@ -3,7 +3,6 @@
     public static class ConfiguracionCredenciales
     {
         public const int NombreMaxLength = 100;
-        public const int ApellidoMaxLength = 100;
         public const int TelefonoLongitud = 8;
         public const int CorreoMaxLength = 150;
         public const int ContrasenaLongitudMinima = 8;

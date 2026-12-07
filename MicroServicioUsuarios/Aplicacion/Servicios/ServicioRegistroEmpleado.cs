@@ -75,18 +75,8 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
 
             string token = GeneradorTokenActivacion.Generar();
 
-            NormalizadorApellidos.Resultado apellidos =
-                NormalizadorApellidos.Normalizar(
-                    solicitud.Apellido,
-                    solicitud.PrimerApellido,
-                    solicitud.SegundoApellido);
-
-            // El usuario se genera solo con el primer apellido para conservar
-            // convenciones existentes ("María López" → "mlopez", no "mlope zperez").
             Result<string> nombreUsuarioResultado =
-                await GenerarNombreUsuarioDisponibleAsync(
-                    solicitud.Nombre,
-                    apellidos.PrimerApellido);
+                await GenerarNombreUsuarioDisponibleAsync(solicitud.Nombre);
 
             if (nombreUsuarioResultado.EsFallo)
             {
@@ -103,23 +93,20 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
             Empleado empleado = new()
             {
                 Nombre = NormalizadorTexto.Colapsar(solicitud.Nombre),
-                Apellido = apellidos.Apellido,
-                PrimerApellido = apellidos.PrimerApellido,
-                SegundoApellido = apellidos.SegundoApellido,
                 NombreUsuario = nombreUsuario,
                 Rol = RolesSistema.Normalizar(solicitud.Rol),
                 Telefono = NormalizadorTexto.Colapsar(solicitud.Telefono),
                 CorreoElectronico = NormalizadorTexto.Colapsar(solicitud.CorreoElectronico),
                 Contrasena = null,
                 TokenActivacion = token,
-                TokenExpira = DateTime.Now.Add(VigenciaToken),
+                TokenExpira = FechaBolivia.Ahora().Add(VigenciaToken),
                 TokenUsado = false,
                 Estado = EstadoEmpleado.PendienteActivacion,
-                FechaRegistro = DateTime.Now,
+                FechaRegistro = FechaBolivia.Ahora(),
                 UsuarioCreacion = _contextoUsuario.IdEmpleado > 0
                     ? _contextoUsuario.IdEmpleado
                     : null,
-                FechaCreacion = DateTime.Now
+                FechaCreacion = FechaBolivia.Ahora()
             };
 
             int id = await Repositorio.InsertarAsync(empleado);
@@ -128,7 +115,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
 
             await _enviadorCorreo.EnviarActivacionAsync(
                 empleado.CorreoElectronico!,
-                $"{empleado.Nombre} {empleado.Apellido}".Trim(),
+                empleado.Nombre,
                 enlace);
 
             return new ResultadoRegistro
@@ -193,13 +180,13 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
             await Repositorio.ReasignarTokenActivacionAsync(
                 empleado.IdEmpleado,
                 token,
-                DateTime.Now.Add(VigenciaToken));
+                FechaBolivia.Ahora().Add(VigenciaToken));
 
             string enlace = _constructorEnlace.Construir(token);
 
             await _enviadorCorreo.EnviarActivacionAsync(
                 empleado.CorreoElectronico,
-                $"{empleado.Nombre} {empleado.Apellido}".Trim(),
+                empleado.Nombre,
                 enlace);
 
             return new ResultadoRegistro
@@ -292,10 +279,9 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
         }
 
         private async Task<Result<string>> GenerarNombreUsuarioDisponibleAsync(
-            string? nombre,
-            string? apellido)
+            string? nombre)
         {
-            string baseUsuario = GeneradorNombreUsuario.Base(nombre, apellido);
+            string baseUsuario = GeneradorNombreUsuario.Base(nombre);
 
             for (int sufijo = 1;
                  sufijo <= MaximoSufijoNombreUsuario;

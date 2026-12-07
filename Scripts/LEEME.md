@@ -4,7 +4,7 @@ Orden de ejecución de los scripts de base de datos del sistema final.
 
 | Archivo | Motor / base | Contenido |
 | --- | --- | --- |
-| `01-usuarios.sql` | MySQL · `bdusuarios` | Empleado + bitácora, apellidos (`PrimerApellido` / `SegundoApellido` opcional) y auditoría numérica. Integra la antigua migración `04-usuarios-apellidos-migracion.sql`. |
+| `01-usuarios.sql` | MySQL · `bdusuarios` | Empleado + bitácora y auditoría numérica. Integra la antigua migración `04-usuarios-apellidos-migracion.sql`. |
 | `02-productos.sql` | MySQL · `bdproductos` | Categoría, marca, producto e histórico con auditoría numérica. |
 | `03-clientes.sql` | PostgreSQL · `bdclientes` | Cliente con `ci INTEGER` + `extension` y contactos, ambos con auditoría numérica. |
 | `03-ventas.sql` | MySQL · `bdventas` | Venta con auditoría estándar, detalle, outbox, idempotencia y sagas. |
@@ -50,7 +50,6 @@ consultas de la base los presentan en hora boliviana.
 Los scripts incluyen bloques idempotentes que convierten una
 instalación anterior:
 
-- apellidos: rellena `PrimerApellido` / `SegundoApellido` desde `Apellido`;
 - clientes: convierte `ci` de texto a entero y crea `extension`;
 - auditoría: convierte columnas de texto a `INTEGER` / `INT`.
 - auditoría estándar: elimina `IdEmpleadoResponsable` de empleado,

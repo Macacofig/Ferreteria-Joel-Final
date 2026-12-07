@@ -106,7 +106,7 @@ public sealed class ServicioCategorias : IServicioCategorias
         }
 
         int? idEmpleado = _contextoUsuario.IdEmpleadoActual;
-        DateTime ahora = DateTime.Now;
+        DateTime ahora = FechaBolivia.Ahora();
 
         Categoria categoria = new()
         {
@@ -159,7 +159,7 @@ public sealed class ServicioCategorias : IServicioCategorias
 
         DatosCategoria datos = validacion.Valor!;
         int? idEmpleado = _contextoUsuario.IdEmpleadoActual;
-        DateTime ahora = DateTime.Now;
+        DateTime ahora = FechaBolivia.Ahora();
 
         Categoria actualizada = new()
         {

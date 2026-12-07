@@ -6,6 +6,7 @@ using MicroServicioVentas.Dominio.Entidades;
 using MicroServicioVentas.Dominio.Puertos;
 using MicroServicioVentas.Dominio.Resultados;
 using MicroServicioVentas.Infraestructura.Fabricas;
+using MicroServicioVentas.Aplicacion.Utilidades;
 
 namespace MicroServicioVentas.Aplicacion.Servicios;
 
@@ -97,7 +98,7 @@ public sealed class FachadaActualizacion : IFachadaActualizacion
             RoutingKey = routingKey,
             ContenidoEvento = JsonSerializer.Serialize(evento),
             Estado = EstadosOutbox.Pendiente,
-            FechaCreacion = DateTime.Now,
+            FechaCreacion = FechaBolivia.Ahora(),
             CorrelationId = correlationId
         }, ct);
 

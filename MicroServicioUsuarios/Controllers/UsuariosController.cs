@@ -113,9 +113,6 @@ namespace FERRETERIA__Joel.ServicioUsuarios.Controllers
                 new RegistroSolicitud
                 {
                     Nombre = solicitud.Nombre,
-                    Apellido = solicitud.Apellido,
-                    PrimerApellido = solicitud.PrimerApellido,
-                    SegundoApellido = solicitud.SegundoApellido,
                     Telefono = solicitud.Telefono,
                     CorreoElectronico = solicitud.CorreoElectronico,
                     Rol = solicitud.Rol
@@ -169,9 +166,6 @@ namespace FERRETERIA__Joel.ServicioUsuarios.Controllers
                 new EdicionEmpleadoSolicitud
                 {
                     Nombre = solicitud.Nombre,
-                    Apellido = solicitud.Apellido,
-                    PrimerApellido = solicitud.PrimerApellido,
-                    SegundoApellido = solicitud.SegundoApellido,
                     Telefono = solicitud.Telefono,
                     CorreoElectronico = solicitud.CorreoElectronico,
                     Rol = solicitud.Rol

@@ -5,6 +5,7 @@ using MicroServicioReportes.Aplicacion.Puertos;
 using MicroServicioReportes.Dominio.Entidades;
 using MicroServicioReportes.Dominio.Puertos;
 using MicroServicioReportes.Dominio.Resultados;
+using MicroServicioReportes.Dominio.Utilidades;
 
 public sealed class FacturaService : IFacturaService
 {
@@ -30,7 +31,7 @@ public sealed class FacturaService : IFacturaService
         {
             IdVenta = data.Venta.IdVenta,
             CodigoVenta = data.Venta.CodigoVenta,
-            FechaGeneracion = DateTime.Now,
+            FechaGeneracion = FechaBolivia.Ahora(),
             UsuarioGeneracion = usuario,
             NombreCliente = data.NombreCliente,
             CiCliente = data.CiCliente,

@@ -133,7 +133,7 @@ public sealed class ServicioProductos : IServicioProductos
 
         int? idEmpleado = _contextoUsuario.IdEmpleadoActual;
         string usuario = _contextoUsuario.NombreUsuarioActual;
-        DateTime ahora = DateTime.Now;
+        DateTime ahora = FechaBolivia.Ahora();
 
         Producto producto = new()
         {
@@ -209,7 +209,7 @@ public sealed class ServicioProductos : IServicioProductos
         DatosValidados datos = validacion.Valor!;
         int? idEmpleado = _contextoUsuario.IdEmpleadoActual;
         string usuario = _contextoUsuario.NombreUsuarioActual;
-        DateTime ahora = DateTime.Now;
+        DateTime ahora = FechaBolivia.Ahora();
 
         Producto actualizado = new()
         {
@@ -275,7 +275,7 @@ public sealed class ServicioProductos : IServicioProductos
 
         int? idEmpleado = _contextoUsuario.IdEmpleadoActual;
         string usuario = _contextoUsuario.NombreUsuarioActual;
-        DateTime ahora = DateTime.Now;
+        DateTime ahora = FechaBolivia.Ahora();
 
         return await EjecutarConTransaccionAsync(async token =>
         {
@@ -324,7 +324,7 @@ public sealed class ServicioProductos : IServicioProductos
 
         int? idEmpleado = _contextoUsuario.IdEmpleadoActual;
         string usuario = _contextoUsuario.NombreUsuarioActual;
-        DateTime ahora = DateTime.Now;
+        DateTime ahora = FechaBolivia.Ahora();
 
         return await EjecutarConTransaccionAsync(async token =>
         {

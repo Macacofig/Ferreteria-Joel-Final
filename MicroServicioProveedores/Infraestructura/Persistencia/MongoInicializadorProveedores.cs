@@ -1,5 +1,6 @@
 ﻿using MongoDB.Bson;
 using MongoDB.Driver;
+using MicroServicioProveedores.Comun;
 
 namespace MicroServicioProveedores.Infraestructura.Persistencia;
 
@@ -43,7 +44,7 @@ public class MongoInicializadorProveedores
         }
 
         // Backfill de auditoría para documentos creados antes de estos campos.
-        DateTime ahoraBackfill = DateTime.Now;
+        DateTime ahoraBackfill = FechaBolivia.Ahora();
         await proveedores.UpdateManyAsync(
             Builders<ProveedorDocumento>.Filter.Exists(p => p.Estado, false),
             Builders<ProveedorDocumento>.Update.Set(p => p.Estado, true),
@@ -92,7 +93,7 @@ public class MongoInicializadorProveedores
         CancellationToken ct)
     {
         // Datos de ejemplo para facilitar la verificación de listado/ordenación con varios registros.
-        DateTime ahora = DateTime.Now;
+        DateTime ahora = FechaBolivia.Ahora();
         var semilla = new[]
         {
             new ProveedorDocumento { Id = 1, RazonSocial = "Ferreteria Central SA", Nit = "100200300", Contacto = "Jorge Vargas", Telefono = "70011111", NombreResponsable = "Joel Ríos", Estado = true, FechaCreacion = ahora, UsuarioCreacion = 1 },

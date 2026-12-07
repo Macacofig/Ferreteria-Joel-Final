@@ -3,6 +3,7 @@ using FERRETERIA__Joel.Dominio.Constantes;
 using FERRETERIA__Joel.Dominio.Entidades;
 using FERRETERIA__Joel.Dominio.Puertos;
 using FERRETERIA__Joel.Dominio.Resultados;
+using FERRETERIA__Joel.Dominio.Utilidades;
 using FERRETERIA__Joel.Infraestructura.Factories;
 
 namespace FERRETERIA__Joel.Aplicacion.Servicios
@@ -63,7 +64,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
             }
 
             return ResultadoActivacion.Valido(
-                $"{empleado.Nombre} {empleado.Apellido}".Trim());
+                empleado.Nombre.Trim());
         }
 
         /// <summary>
@@ -87,7 +88,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
                     solicitud.ConfirmarContrasena);
 
             string nombreEmpleado =
-                $"{empleado.Nombre} {empleado.Apellido}".Trim();
+                empleado.Nombre.Trim();
 
             if (errores.Any())
             {
@@ -131,7 +132,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
                             ?? empleado.IdEmpleado.ToString(),
                         CorreoElectronico = empleado.CorreoElectronico ?? string.Empty,
                         NombreCompleto =
-                            $"{empleado.Nombre} {empleado.Apellido}".Trim(),
+                            empleado.Nombre.Trim(),
                         Contrasena = contrasena,
                         Rol = RolesSistema.Normalizar(empleado.Rol),
                         IdEmpleado = empleado.IdEmpleado
@@ -182,7 +183,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
             }
 
             if (empleado.TokenExpira is null
-                || empleado.TokenExpira.Value < DateTime.Now)
+                || empleado.TokenExpira.Value < FechaBolivia.Ahora())
             {
                 return (null, MensajeTokenVencido);
             }
