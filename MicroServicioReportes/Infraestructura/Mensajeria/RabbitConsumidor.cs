@@ -75,7 +75,7 @@ public sealed class RabbitConsumidor : BackgroundService
                             return;
                         }
 
-                        using IServiceScope scope = _proveedor.CreateScope();
+                        await using AsyncServiceScope scope = _proveedor.CreateAsyncScope();
                         IFacturaService servicio =
                             scope.ServiceProvider.GetRequiredService<IFacturaService>();
 
@@ -89,16 +89,27 @@ public sealed class RabbitConsumidor : BackgroundService
                         if (resultado.EsFallo)
                         {
                             _logger.LogError(
-                                "Reportes: error generando factura de venta {IdVenta}: {Error}",
-                                evento.IdVenta, resultado.Error);
-                        }
-                        else
-                        {
-                            _logger.LogInformation(
-                                "Reportes: factura generada para venta {IdVenta}.", evento.IdVenta);
+                                "Error generando factura {IdVenta}: {Error}",
+                                evento.IdVenta,
+                                resultado.Error);
+
+                            await canal.BasicNackAsync(
+                                ea.DeliveryTag,
+                                false,
+                                true,
+                                stoppingToken);
+
+                            return;
                         }
 
-                        await canal.BasicAckAsync(ea.DeliveryTag, false, stoppingToken);
+                        _logger.LogInformation(
+                            "Factura generada para venta {IdVenta}.",
+                            evento.IdVenta);
+
+                        await canal.BasicAckAsync(
+                            ea.DeliveryTag,
+                            false,
+                            stoppingToken);
                     }
                     catch (Exception ex)
                     {

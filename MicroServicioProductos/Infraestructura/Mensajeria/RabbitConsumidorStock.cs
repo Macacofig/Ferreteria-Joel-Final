@@ -200,7 +200,7 @@ public sealed class RabbitConsumidorStock : BackgroundService
         EventoStock evento,
         bool sumar)
     {
-        using IServiceScope scope = _proveedor.CreateScope();
+        await using AsyncServiceScope scope = _proveedor.CreateAsyncScope();
 
         IMySqlUnitOfWork unidad =
             scope.ServiceProvider.GetRequiredService<IMySqlUnitOfWork>();

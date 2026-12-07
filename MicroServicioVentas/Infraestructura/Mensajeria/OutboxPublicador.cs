@@ -7,7 +7,7 @@ using MicroServicioVentas.Infraestructura.Fabricas;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-
+using Microsoft.Extensions.DependencyInjection;
 namespace MicroServicioVentas.Infraestructura.Mensajeria;
 
 /// <summary>
@@ -66,7 +66,7 @@ public sealed class OutboxPublicador : BackgroundService
 
     private async Task PublicarLoteAsync(CancellationToken ct)
     {
-        using IServiceScope scope = _proveedor.CreateScope();
+        await using AsyncServiceScope scope = _proveedor.CreateAsyncScope();
 
         IRepositorioOutbox outbox = scope.ServiceProvider
             .GetRequiredService<CreadorRepositorio<IRepositorioOutbox>>()
