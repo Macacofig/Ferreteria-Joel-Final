@@ -199,4 +199,83 @@ public sealed class MySqlFacturaRepository : IFacturaRepository
         object? resultado = await command.ExecuteScalarAsync(ct);
         return Convert.ToInt64(resultado) > 0;
     }
+
+    public async Task<int> GuardarOActualizarAsync(Factura factura, CancellationToken ct = default)
+    {
+        bool propia = _unidad.Transaction is null;
+        if (propia) await _unidad.IniciarAsync(ct);
+
+        try
+        {
+            const string existeSql = "SELECT IdFactura FROM factura WHERE IdVenta = @idVenta LIMIT 1";
+            int idFactura = 0;
+            using (MySqlCommand cmdExiste = CrearComando(existeSql))
+            {
+                cmdExiste.Parameters.AddWithValue("@idVenta", factura.IdVenta);
+                object? existente = await cmdExiste.ExecuteScalarAsync(ct);
+                if (existente is not null && existente is not DBNull)
+                    idFactura = Convert.ToInt32(existente);
+            }
+
+            if (idFactura <= 0)
+            {
+                if (propia) await _unidad.RevertirAsync();
+                return await GuardarAsync(factura, ct);
+            }
+
+            const string update = @"
+                UPDATE factura
+                SET CodigoVenta = @codigoVenta,
+                    UsuarioGeneracion = @usuarioGeneracion,
+                    NombreCliente = @nombreCliente,
+                    CiCliente = @ciCliente,
+                    NombreEmpleadoResponsable = @nombreEmpleadoResponsable,
+                    NombreEmpleadoAnulacion = @nombreEmpleadoAnulacion,
+                    Subtotal = @subtotal,
+                    Descuento = @descuento,
+                    DescuentoDetalle = @descuentoDetalle,
+                    Total = @total,
+                    MetodoPago = @metodoPago,
+                    EstadoPago = @estadoPago
+                WHERE IdFactura = @idFactura";
+
+            using (MySqlCommand command = CrearComando(update))
+            {
+                command.Parameters.AddWithValue("@idFactura", idFactura);
+                command.Parameters.AddWithValue("@codigoVenta", factura.CodigoVenta);
+                command.Parameters.AddWithValue("@usuarioGeneracion", factura.UsuarioGeneracion);
+                command.Parameters.AddWithValue("@nombreCliente", factura.NombreCliente);
+                command.Parameters.AddWithValue("@ciCliente", factura.CiCliente);
+                command.Parameters.AddWithValue("@nombreEmpleadoResponsable", factura.NombreEmpleadoResponsable);
+                command.Parameters.AddWithValue("@nombreEmpleadoAnulacion", (object?)factura.NombreEmpleadoAnulacion ?? DBNull.Value);
+                command.Parameters.AddWithValue("@subtotal", factura.Subtotal);
+                command.Parameters.AddWithValue("@descuento", factura.Descuento);
+                command.Parameters.AddWithValue("@descuentoDetalle", (object?)factura.DescuentoDetalle ?? DBNull.Value);
+                command.Parameters.AddWithValue("@total", factura.Total);
+                command.Parameters.AddWithValue("@metodoPago", factura.MetodoPago);
+                command.Parameters.AddWithValue("@estadoPago", factura.EstadoPago);
+                await command.ExecuteNonQueryAsync(ct);
+            }
+
+            using (MySqlCommand del = CrearComando("DELETE FROM factura_detalle WHERE IdFactura = @idFactura"))
+            {
+                del.Parameters.AddWithValue("@idFactura", idFactura);
+                await del.ExecuteNonQueryAsync(ct);
+            }
+
+            foreach (LineaFactura linea in factura.Lineas)
+            {
+                await InsertarLineaAsync(idFactura, linea, ct);
+            }
+
+            factura.IdFactura = idFactura;
+            if (propia) await _unidad.ConfirmarAsync(ct);
+            return idFactura;
+        }
+        catch
+        {
+            if (propia) await _unidad.RevertirAsync();
+            throw;
+        }
+    }
 }

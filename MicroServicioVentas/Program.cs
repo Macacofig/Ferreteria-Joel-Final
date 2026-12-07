@@ -14,6 +14,7 @@ using MicroServicioVentas.Servicios;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using System.Text.Json;
 using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -50,10 +51,66 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateAudience = false,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            RoleClaimType = "realm_access.roles",
-            NameClaimType = "preferred_username"
+            NameClaimType = ClaimTypes.Name,
+            RoleClaimType = ClaimTypes.Role
         };
         opciones.MapInboundClaims = false;
+
+        opciones.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = contexto =>
+            {
+                if (contexto.Principal?.Identity is not ClaimsIdentity identidad)
+                {
+                    contexto.Fail("El token no contiene una identidad válida.");
+                    return Task.CompletedTask;
+                }
+
+                // Keycloak entrega los roles del realm en realm_access.roles.
+                // Se copian como ClaimTypes.Role para que [Authorize(Roles=...)] funcione.
+                string? accesoRealm = identidad.FindFirst("realm_access")?.Value;
+                if (!string.IsNullOrWhiteSpace(accesoRealm))
+                {
+                    try
+                    {
+                        using JsonDocument documento = JsonDocument.Parse(accesoRealm);
+                        if (documento.RootElement.TryGetProperty("roles", out JsonElement roles)
+                            && roles.ValueKind == JsonValueKind.Array)
+                        {
+                            foreach (JsonElement rol in roles.EnumerateArray())
+                            {
+                                if (rol.ValueKind != JsonValueKind.String)
+                                {
+                                    continue;
+                                }
+
+                                string? valor = rol.GetString();
+                                if (!string.IsNullOrWhiteSpace(valor)
+                                    && !identidad.HasClaim(ClaimTypes.Role, valor))
+                                {
+                                    identidad.AddClaim(new Claim(ClaimTypes.Role, valor));
+                                }
+                            }
+                        }
+                    }
+                    catch (JsonException)
+                    {
+                        // Si el claim no es JSON válido, se continúa sin roles de realm.
+                    }
+                }
+
+                string? nombre = identidad.FindFirst("preferred_username")?.Value
+                    ?? identidad.FindFirst("name")?.Value;
+
+                if (!string.IsNullOrWhiteSpace(nombre)
+                    && !identidad.HasClaim(c => c.Type == ClaimTypes.Name))
+                {
+                    identidad.AddClaim(new Claim(ClaimTypes.Name, nombre));
+                }
+
+                return Task.CompletedTask;
+            }
+        };
     });
 
 builder.Services.AddAuthorization(opciones =>
@@ -111,7 +168,7 @@ builder.Services.AddScoped<IFachadaActualizacion, FachadaActualizacion>();
 builder.Services.AddScoped<IFachadaVenta, FachadaVenta>();
 builder.Services.AddScoped<IFachadaAnulacion, FachadaAnulacion>();
 builder.Services.AddScoped<ISagaOrquestador, SagaOrquestador>();
-builder.Services.AddScoped<IEsperaSagas, EsperaSagas>();
+builder.Services.AddSingleton<IEsperaSagas, EsperaSagas>();
 builder.Services.AddScoped<IServicioIntegracion, ServicioIntegracion>();
 builder.Services.AddScoped<IServicioVentas, ServicioVentas>();
 builder.Services.AddScoped<IContextoUsuario, ContextoUsuarioJwt>();

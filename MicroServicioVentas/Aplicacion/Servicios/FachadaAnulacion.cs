@@ -98,6 +98,16 @@ public sealed class FachadaAnulacion : IFachadaAnulacion
                 TipoError.Conflicto);
         }
 
+        IRepositorioSaga sagasConsulta = _creadorSagas.CrearRepositorio();
+        SagaState? sagaExistente = await sagasConsulta.ObtenerPorVentaYTipoAsync(idVenta, TiposSaga.AnulacionVenta, ct);
+        if (sagaExistente is not null &&
+            (sagaExistente.Estado == EstadosSaga.Pendiente || sagaExistente.Estado == EstadosSaga.Compensando))
+        {
+            return Fallo(
+                "Ya hay una anulación en proceso para esta venta. Espere unos segundos.",
+                TipoError.Conflicto);
+        }
+
         IReadOnlyList<DetalleVenta> detalles =
             await ventas.ObtenerDetallesAsync(idVenta, ct);
 

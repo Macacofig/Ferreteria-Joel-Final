@@ -24,10 +24,7 @@ public sealed class FacturaService : IFacturaService
         string usuario,
         CancellationToken ct = default)
     {
-        if (await _repositorio.ExisteVenta(data.Venta.IdVenta, ct))
-        {
-            return Result.OkConMensaje("La factura para esta venta ya existe.");
-        }
+        
 
         var factura = new Factura
         {
@@ -56,7 +53,8 @@ public sealed class FacturaService : IFacturaService
             }).ToList()
         };
 
-        await _repositorio.GuardarAsync(factura, ct);
+        // Idempotente para creación; pero permite actualizar estado (ej. anulación).
+        await _repositorio.GuardarOActualizarAsync(factura, ct);
 
         return Result.OkConMensaje("Factura generada con éxito.");
     }

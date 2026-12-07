@@ -382,13 +382,39 @@ public sealed class SagaOrquestador : ISagaOrquestador
             return;
         }
 
-        await ventas.MarcarAnuladaAsync(
+        bool anulada = await ventas.MarcarAnuladaAsync(
             saga.IdVenta,
             datos?.Motivo ?? "Anulación solicitada.",
             datos?.IdEmpleado,
             datos?.NombreEmpleado,
             ahora,
             ct);
+
+        if (!anulada)
+        {
+            // Idempotencia/race: si ya estaba anulada, confirmar saga sin duplicar efectos.
+            Venta? actual = await ventas.ObtenerPorIdAsync(saga.IdVenta, ct);
+            if (actual is not null && string.Equals(actual.EstadoVenta, EstadosVenta.Anulada, StringComparison.OrdinalIgnoreCase))
+            {
+                saga.Estado = EstadosSaga.Completado;
+                saga.PasoActual = PasosSaga.Finalizado;
+                saga.FechaActualizacion = ahora;
+                await sagas.ActualizarAsync(saga, ct);
+                await _unidad.ConfirmarAsync(ct);
+                _esperas.Completar(saga.CorrelationId, new ResultadoVentaDto
+                {
+                    Exito = true,
+                    Mensaje = "La venta ya se encontraba anulada.",
+                    IdVenta = saga.IdVenta
+                });
+                return;
+            }
+
+            await _unidad.RevertirAsync();
+            _esperas.Completar(saga.CorrelationId, ResultadoVentaDto.Fallo(
+                "No se pudo confirmar la anulación de la venta. Intente nuevamente."));
+            return;
+        }
 
         saga.Estado = EstadosSaga.Completado;
         saga.PasoActual = PasosSaga.Finalizado;

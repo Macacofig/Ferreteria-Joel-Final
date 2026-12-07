@@ -92,6 +92,19 @@ namespace FERRETERIA__Joel.Servicios
 
         // ---------- Ventas ----------
 
+        public Task<CalculoVentaApi> CalcularVentaAsync(
+            string? token,
+            RegistrarVentaApi solicitud,
+            CancellationToken cancelacion = default)
+        {
+            return EnviarAsync<CalculoVentaApi>(
+                HttpMethod.Post,
+                "api/ventas/calcular",
+                token,
+                solicitud,
+                cancelacion);
+        }
+
         public Task<ResultadoVentaApi> RegistrarVentaAsync(
             string? token,
             RegistrarVentaApi solicitud,

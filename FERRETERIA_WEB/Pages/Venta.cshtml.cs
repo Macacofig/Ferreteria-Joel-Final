@@ -116,22 +116,69 @@ namespace FERRETERIA__Joel.Pages
         }
 
         /// <summary>
+        /// Previsualiza subtotal/descuentos/total usando las estrategias del servidor.
+        /// </summary>
+        public async Task<IActionResult> OnPostCalcularAsync()
+        {
+            try
+            {
+                CalculoVentaApi calculo = await _api.CalcularVentaAsync(
+                    ObtenerToken(),
+                    ConstruirSolicitud());
+
+                return new JsonResult(new
+                {
+                    exito = calculo.Exito,
+                    mensaje = calculo.Mensaje,
+                    subtotal = calculo.Subtotal,
+                    descuento = calculo.Descuento,
+                    total = calculo.Total,
+                    descuentoDetalle = calculo.DescuentoDetalle
+                });
+            }
+            catch (VentasApiException ex)
+            {
+                _logger.LogWarning(ex, "Error al calcular la venta");
+                return StatusCode(ex.Estado, new { exito = false, mensaje = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al calcular la venta");
+                return StatusCode(503, new
+                {
+                    exito = false,
+                    mensaje = "No se pudo calcular el descuento. Revise la conexión con el servicio de ventas."
+                });
+            }
+        }
+
+        /// <summary>
         /// Registra un cliente desde el modal "Nuevo cliente" de la propia
         /// pantalla de venta. Al ser una llamada AJAX la página nunca se
         /// recarga y las líneas seleccionadas se conservan.
         /// </summary>
         public async Task<IActionResult> OnPostCrearClienteAsync(
             string? nuevoClienteCi,
+            string? nuevoClienteExtension,
             string? nuevoClienteNombre,
             string? nuevoClienteApellido)
         {
             try
             {
+                int? ci = int.TryParse(nuevoClienteCi?.Trim(), out int ciValor)
+                    ? ciValor
+                    : null;
+
+                string? extension = string.IsNullOrWhiteSpace(nuevoClienteExtension)
+                    ? null
+                    : nuevoClienteExtension.Trim().ToUpperInvariant();
+
                 ResultadoVentaApi resultado = await _api.CrearClienteAsync(
                     ObtenerToken(),
                     new CrearClienteApi
                     {
-                        Ci = nuevoClienteCi,
+                        Ci = ci,
+                        Extension = extension,
                         Nombre = nuevoClienteNombre,
                         Apellido = nuevoClienteApellido
                     });
