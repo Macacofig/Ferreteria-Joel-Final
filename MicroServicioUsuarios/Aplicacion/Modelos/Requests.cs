@@ -9,7 +9,6 @@
     public class CrearUsuarioRequest
     {
         public string Nombre { get; set; } = string.Empty;
-        public string Apellido { get; set; } = string.Empty;
         public string? PrimerApellido { get; set; }
         public string? SegundoApellido { get; set; }
         public string Telefono { get; set; } = string.Empty;

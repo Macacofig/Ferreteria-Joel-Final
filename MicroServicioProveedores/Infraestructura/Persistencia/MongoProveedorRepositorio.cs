@@ -1,6 +1,7 @@
 ﻿using MicroServicioProveedores.Dominio.Entidades;
 using MicroServicioProveedores.Dominio.Puertos;
 using MicroServicioProveedores.Dominio.Resultados;
+using MicroServicioProveedores.Comun;
 using MongoDB.Driver;
 
 namespace MicroServicioProveedores.Infraestructura.Persistencia;
@@ -91,7 +92,7 @@ public class MongoProveedorRepositorio : IRepositorioProveedores
     /// <summary>Marca el proveedor como inactivo sin borrar el documento.</summary>
     public async Task<bool> DarDeBajaAsync(int id, int? idEmpleado, CancellationToken ct = default)
     {
-        DateTime ahora = DateTime.Now;
+        DateTime ahora = FechaBolivia.Ahora();
         var filtro = Builders<ProveedorDocumento>.Filter.And(
             Builders<ProveedorDocumento>.Filter.Eq(p => p.Id, id),
             Builders<ProveedorDocumento>.Filter.Eq(p => p.Estado, true));
@@ -110,7 +111,7 @@ public class MongoProveedorRepositorio : IRepositorioProveedores
     /// <summary>Reactiva un proveedor dado de baja y limpia los campos de baja.</summary>
     public async Task<bool> ReactivarAsync(int id, int? idEmpleado, CancellationToken ct = default)
     {
-        DateTime ahora = DateTime.Now;
+        DateTime ahora = FechaBolivia.Ahora();
         var filtro = Builders<ProveedorDocumento>.Filter.And(
             Builders<ProveedorDocumento>.Filter.Eq(p => p.Id, id),
             Builders<ProveedorDocumento>.Filter.Eq(p => p.Estado, false));

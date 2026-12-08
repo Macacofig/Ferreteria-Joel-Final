@@ -59,7 +59,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
 
             NormalizadorApellidos.Resultado apellidos =
                 NormalizadorApellidos.Normalizar(
-                    solicitud.Apellido,
+                    null,
                     solicitud.PrimerApellido,
                     solicitud.SegundoApellido);
 

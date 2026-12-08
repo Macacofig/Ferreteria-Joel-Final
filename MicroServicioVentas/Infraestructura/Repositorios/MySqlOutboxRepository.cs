@@ -1,5 +1,6 @@
 using MicroServicioVentas.Dominio.Entidades;
 using MicroServicioVentas.Dominio.Puertos;
+using MicroServicioVentas.Aplicacion.Utilidades;
 using MicroServicioVentas.Infraestructura.Conexion;
 using MySql.Data.MySqlClient;
 
@@ -120,7 +121,7 @@ public sealed class MySqlOutboxRepository : IRepositorioOutbox
 
         using MySqlCommand command = CrearComando(query);
         command.Parameters.AddWithValue("@id", id);
-        command.Parameters.AddWithValue("@fecha", DateTime.Now);
+        command.Parameters.AddWithValue("@fecha", FechaBolivia.Ahora());
 
         await command.ExecuteNonQueryAsync(ct);
     }

@@ -1,4 +1,5 @@
 ﻿using MicroServicioProveedores.Dominio.Resultados;
+using MicroServicioProveedores.Comun;
 
 namespace MicroServicioProveedores.Dominio.Entidades;
 
@@ -46,7 +47,7 @@ public class Proveedor
         Telefono = telefono;
         NombreResponsable = nombreResponsable;
         Estado = estado;
-        FechaCreacion = fechaCreacion ?? DateTime.Now;
+        FechaCreacion = fechaCreacion ?? FechaBolivia.Ahora();
         UsuarioCreacion = usuarioCreacion;
         FechaModificacion = fechaModificacion;
         UsuarioModificacion = usuarioModificacion;
@@ -79,7 +80,7 @@ public class Proveedor
             NormalizarTelefono(telefono),
             NormalizarTexto(nombreResponsable),
             estado: true,
-            fechaCreacion: DateTime.Now,
+            fechaCreacion: FechaBolivia.Ahora(),
             usuarioCreacion: usuarioCreacion));
     }
 
@@ -104,7 +105,7 @@ public class Proveedor
         Contacto = NormalizarTexto(contacto);
         Telefono = NormalizarTelefono(telefono);
         NombreResponsable = NormalizarTexto(nombreResponsable);
-        FechaModificacion = DateTime.Now;
+        FechaModificacion = FechaBolivia.Ahora();
         UsuarioModificacion = usuarioModificacion;
         return Result.Ok();
     }
@@ -118,7 +119,7 @@ public class Proveedor
         }
 
         Estado = false;
-        FechaBaja = DateTime.Now;
+        FechaBaja = FechaBolivia.Ahora();
         UsuarioBaja = usuarioBaja;
         FechaModificacion = FechaBaja;
         UsuarioModificacion = usuarioBaja;
@@ -136,7 +137,7 @@ public class Proveedor
         Estado = true;
         FechaBaja = null;
         UsuarioBaja = null;
-        FechaModificacion = DateTime.Now;
+        FechaModificacion = FechaBolivia.Ahora();
         UsuarioModificacion = usuarioModificacion;
         return Result.Ok();
     }

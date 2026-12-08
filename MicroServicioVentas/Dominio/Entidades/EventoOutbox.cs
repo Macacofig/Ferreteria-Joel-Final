@@ -1,3 +1,5 @@
+using MicroServicioVentas.Aplicacion.Utilidades;
+
 namespace MicroServicioVentas.Dominio.Entidades;
 
 /// <summary>
@@ -17,7 +19,7 @@ public sealed class EventoOutbox
 
     public string Estado { get; set; } = Dominio.Constantes.EstadosOutbox.Pendiente;
 
-    public DateTime FechaCreacion { get; set; } = DateTime.Now;
+    public DateTime FechaCreacion { get; set; } = FechaBolivia.Ahora();
 
     public DateTime? FechaPublicacion { get; set; }
 

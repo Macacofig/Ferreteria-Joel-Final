@@ -1,3 +1,5 @@
+using MicroServicioVentas.Aplicacion.Utilidades;
+
 namespace MicroServicioVentas.Dominio.Entidades;
 
 /// <summary>
@@ -26,7 +28,7 @@ public sealed class DetalleVenta
 
     public decimal TotalProducto { get; set; }
 
-    public DateTime FechaRegistro { get; set; } = DateTime.Now;
+    public DateTime FechaRegistro { get; set; } = FechaBolivia.Ahora();
 
     public int IdEmpleadoResponsable { get; set; }
 }

@@ -62,7 +62,6 @@ namespace FERRETERIA__Joel.Pages
                     await _api.CrearAsync(token, new CrearUsuarioApi
                     {
                         Nombre = Solicitud.Nombre,
-                        Apellido = Solicitud.Apellido,
                         PrimerApellido = Solicitud.PrimerApellido,
                         SegundoApellido = Solicitud.SegundoApellido,
                         Telefono = Solicitud.Telefono,
@@ -94,13 +93,8 @@ namespace FERRETERIA__Joel.Pages
                     return Page();
                 }
 
-                TempData["Mensaje"] =
-                    "Cuenta creada con éxito. Se envió el enlace de activación al correo.";
-
-                EnlaceActivacion = respuesta.Datos.EnlaceActivacion;
-                NombreUsuarioGenerado = respuesta.Datos.NombreUsuario;
-
-                return Page();
+                TempData["Mensaje"] = "usuario registrado correctamente.";
+                return RedirectToPage("./Personal");
             }
             catch (Exception ex)
             {
@@ -202,17 +196,6 @@ namespace FERRETERIA__Joel.Pages
             Solicitud.Nombre = NormalizarTexto(Solicitud.Nombre);
             Solicitud.PrimerApellido = NormalizarTexto(Solicitud.PrimerApellido);
             Solicitud.SegundoApellido = NormalizarTexto(Solicitud.SegundoApellido);
-
-            // Apellido se conserva como concatenación para no romper perfiles,
-            // claims ni la sincronización con Keycloak.
-            Solicitud.Apellido =
-                string.IsNullOrWhiteSpace(Solicitud.PrimerApellido)
-                    ? NormalizarTexto(Solicitud.Apellido)
-                    : string.Join(
-                        ' ',
-                        new[] { Solicitud.PrimerApellido, Solicitud.SegundoApellido }
-                            .Where(parte => !string.IsNullOrWhiteSpace(parte)));
-
             Solicitud.Telefono = NormalizarTexto(Solicitud.Telefono);
             Solicitud.CorreoElectronico =
                 NormalizarTexto(Solicitud.CorreoElectronico);

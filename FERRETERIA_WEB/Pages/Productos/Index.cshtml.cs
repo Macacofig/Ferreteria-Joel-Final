@@ -52,6 +52,13 @@ public sealed class IndexModel : PageModel
         return Page();
     }
 
+    /// <summary>Envía el id del producto a TempData y abre el Histórico sin mostrar el id en la URL.</summary>
+    public async Task<IActionResult> OnPostIrHistoricoAsync(int idProducto)
+    {
+        TempData["IdProductoHistorico"] = idProducto;
+        return RedirectToPage("/Productos/Historico");
+    }
+
     /// <summary>Da de baja un producto (baja lógica) previa confirmación.</summary>
     public async Task<IActionResult> OnPostEliminarAsync(
         int idProducto,

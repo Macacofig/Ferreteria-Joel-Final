@@ -29,7 +29,6 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
         private const string ColumnasPublicas = @"
             IdEmpleado,
             Nombre,
-            Apellido,
             PrimerApellido,
             SegundoApellido,
             NombreUsuario,
@@ -53,7 +52,6 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
         private const string ColumnasActivacion = @"
             IdEmpleado,
             Nombre,
-            Apellido,
             PrimerApellido,
             SegundoApellido,
             NombreUsuario,
@@ -80,7 +78,6 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
         private const string ColumnasCredenciales = @"
             IdEmpleado,
             Nombre,
-            Apellido,
             PrimerApellido,
             SegundoApellido,
             NombreUsuario,
@@ -125,7 +122,6 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
                 INSERT INTO empleado
                 (
                     Nombre,
-                    Apellido,
                     PrimerApellido,
                     SegundoApellido,
                     NombreUsuario,
@@ -145,7 +141,6 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
                 VALUES
                 (
                     @nombre,
-                    @apellido,
                     @primerApellido,
                     @segundoApellido,
                     @nombreUsuario,
@@ -169,7 +164,6 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
             using MySqlCommand command = new MySqlCommand(query, connection);
 
             command.Parameters.AddWithValue("@nombre", empleado.Nombre);
-            command.Parameters.AddWithValue("@apellido", empleado.Apellido);
             command.Parameters.AddWithValue(
                 "@primerApellido",
                 (object?)empleado.PrimerApellido ?? DBNull.Value);
@@ -198,7 +192,7 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
             command.Parameters.AddWithValue(
                 "@usuarioCreacion",
                 (object?)empleado.UsuarioCreacion ?? DBNull.Value);
-            command.Parameters.AddWithValue("@fechaCreacion", DateTime.Now);
+            command.Parameters.AddWithValue("@fechaCreacion", FechaBolivia.Ahora());
             command.Parameters.AddWithValue(
                 "@usuarioModificacion",
                 (object?)empleado.UsuarioModificacion ?? DBNull.Value);
@@ -511,7 +505,6 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
                 UPDATE empleado
                 SET
                     Nombre = @nombre,
-                    Apellido = @apellido,
                     PrimerApellido = @primerApellido,
                     SegundoApellido = @segundoApellido,
                     Rol = @rol,
@@ -529,7 +522,6 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
 
             command.Parameters.AddWithValue("@id", empleado.IdEmpleado);
             command.Parameters.AddWithValue("@nombre", empleado.Nombre);
-            command.Parameters.AddWithValue("@apellido", empleado.Apellido);
             command.Parameters.AddWithValue(
                 "@primerApellido",
                 (object?)empleado.PrimerApellido ?? DBNull.Value);
@@ -742,7 +734,7 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
         {
             NormalizadorApellidos.Resultado apellidos =
                 NormalizadorApellidos.Normalizar(
-                    reader["Apellido"].ToString(),
+                    null,
                     ObtenerTexto(reader, "PrimerApellido"),
                     ObtenerTexto(reader, "SegundoApellido"));
 
@@ -750,7 +742,6 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
             {
                 IdEmpleado = reader.GetInt32("IdEmpleado"),
                 Nombre = reader["Nombre"].ToString() ?? "",
-                Apellido = apellidos.Apellido,
                 PrimerApellido = apellidos.PrimerApellido,
                 SegundoApellido = apellidos.SegundoApellido,
                 NombreUsuario = ObtenerTexto(reader, "NombreUsuario"),

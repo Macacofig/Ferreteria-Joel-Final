@@ -1,4 +1,5 @@
 using MicroServicioVentas.Dominio.Puertos;
+using MicroServicioVentas.Aplicacion.Utilidades;
 using MicroServicioVentas.Infraestructura.Conexion;
 using MySql.Data.MySqlClient;
 
@@ -53,7 +54,7 @@ public sealed class MySqlIdempotenciaRepository : IRepositorioIdempotencia
         using MySqlCommand command = CrearComando(query);
         command.Parameters.AddWithValue("@clave", clave);
         command.Parameters.AddWithValue("@tipoEvento", tipoEvento);
-        command.Parameters.AddWithValue("@fecha", DateTime.Now);
+        command.Parameters.AddWithValue("@fecha", FechaBolivia.Ahora());
 
         await command.ExecuteNonQueryAsync(ct);
     }

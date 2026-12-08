@@ -35,14 +35,21 @@ public sealed class HistoricoModel : PageModel
     /// <summary>Nombres de empleados por identificador, para la columna Responsable.</summary>
     public Dictionary<int, string> Responsables { get; set; } = new();
 
-    public async Task<IActionResult> OnGetAsync(int id)
+    public async Task<IActionResult> OnGetAsync()
     {
         ViewData["ActiveMenu"] = "Productos";
-        IdProducto = id;
+
+        if (!(TempData.Peek("IdProductoHistorico") is int idProducto) || idProducto <= 0)
+        {
+            TempData["MensajeError"] = "No se especificó un producto válido para ver el histórico.";
+            return RedirectToPage("/Productos/Index");
+        }
+
+        TempData.Keep("IdProductoHistorico");
 
         try
         {
-            ResultadoApi<ProductoApi> producto = await _consultas.ObtenerAsync(id);
+            ResultadoApi<ProductoApi> producto = await _consultas.ObtenerAsync(idProducto);
 
             if (producto.Exitoso && producto.Datos is not null)
             {
@@ -51,7 +58,7 @@ public sealed class HistoricoModel : PageModel
             }
 
             ResultadoApi<List<HistoricoProductoApi>> respuesta =
-                await _consultas.ListarHistoricoAsync(id);
+                await _consultas.ListarHistoricoAsync(idProducto);
 
             if (respuesta.Exitoso && respuesta.Datos is not null)
             {
@@ -68,7 +75,7 @@ public sealed class HistoricoModel : PageModel
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error al cargar el histórico del producto {Id}.", id);
+            _logger.LogError(ex, "Error al cargar el histórico del producto {Id}.", idProducto);
             TempData["MensajeError"] =
                 "No se pudo cargar el histórico del producto.";
         }
@@ -96,7 +103,7 @@ public sealed class HistoricoModel : PageModel
                 .GroupBy(empleado => empleado.IdEmpleado)
                 .ToDictionary(
                     grupo => grupo.Key,
-                    grupo => $"{grupo.First().Nombre} {grupo.First().Apellido}".Trim());
+                    grupo => $"{grupo.First().Nombre} {grupo.First().PrimerApellido} {grupo.First().SegundoApellido}".Trim());
         }
         catch (Exception ex)
         {

@@ -85,13 +85,6 @@
                             </span>
                         </dd>
                     </div>
-                    @if (!Model.Proveedor.Estado)
-                    {
-                        <div>
-                            <dt>Fecha de baja</dt>
-                            <dd>@(Model.Proveedor.FechaBaja?.ToString("g", cultura) ?? "—") @(Model.Proveedor.UsuarioBaja is null ? "" : $"· Empleado #{Model.Proveedor.UsuarioBaja}")</dd>
-                        </div>
-                    }
                 </dl>
 
                 <div class="fj-barra-botones">

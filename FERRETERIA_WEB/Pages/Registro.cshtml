@@ -150,10 +150,28 @@
 
         <div class="fj-form-actions">
             <a asp-page="/Personal" class="fj-btn fj-btn-ghost">Cancelar</a>
-            <button type="submit" class="fj-btn fj-btn-primary">
+            <button type="submit" id="btnRegistrar" class="fj-btn fj-btn-primary">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
                 Crear cuenta
             </button>
         </div>
     </form>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var form = document.querySelector('form[asp-page-handler="Registrar"]');
+            var btn = document.getElementById('btnRegistrar');
+            if (!form || !btn) return;
+            form.addEventListener('submit', function () {
+                btn.disabled = true;
+                btn.setAttribute('aria-busy', 'true');
+                setTimeout(function () {
+                    btn.disabled = false;
+                    btn.removeAttribute('aria-busy');
+                }, 600);
+            });
+        })();
+    </script>
+}

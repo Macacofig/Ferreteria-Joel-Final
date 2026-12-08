@@ -1,5 +1,6 @@
 ﻿using MicroServicioProductos.Dominio.Entidades;
 using MicroServicioProductos.Dominio.Puertos;
+using MicroServicioProductos.Aplicacion.Utilidades;
 using MicroServicioProductos.Infraestructura.Conexion;
 using MySql.Data.MySqlClient;
 
@@ -201,7 +202,7 @@ public sealed class MySqlMarcaRepository : IRepositoryMarca
         using MySqlCommand command = CrearComando(query);
 
         AgregarParametro(command, "@id", idMarca);
-        AgregarParametro(command, "@ahora", DateTime.Now);
+        AgregarParametro(command, "@ahora", FechaBolivia.Ahora());
         AgregarParametro(command, "@usuario", idEmpleadoResponsable);
 
         return await command.ExecuteNonQueryAsync(ct) > 0;
@@ -229,7 +230,7 @@ public sealed class MySqlMarcaRepository : IRepositoryMarca
         using MySqlCommand command = CrearComando(query);
 
         AgregarParametro(command, "@id", idMarca);
-        AgregarParametro(command, "@ahora", DateTime.Now);
+        AgregarParametro(command, "@ahora", FechaBolivia.Ahora());
         AgregarParametro(command, "@usuario", idEmpleadoResponsable);
 
         return await command.ExecuteNonQueryAsync(ct) > 0;

@@ -1,5 +1,6 @@
 using MicroServicioProductos.Dominio.Entidades;
 using MicroServicioProductos.Dominio.Puertos;
+using MicroServicioProductos.Aplicacion.Utilidades;
 using MicroServicioProductos.Infraestructura.Conexion;
 using MySql.Data.MySqlClient;
 
@@ -221,7 +222,7 @@ public sealed class MySqlProductoRepository : IRepositoryProducto
                 @fechaCreacion
             )";
 
-        DateTime ahora = DateTime.Now;
+        DateTime ahora = FechaBolivia.Ahora();
         producto.FechaCreacion ??= ahora;
         producto.FechaRegistro = ahora;
 
@@ -270,7 +271,7 @@ public sealed class MySqlProductoRepository : IRepositoryProducto
                 FechaModificacion = @fechaModificacion
             WHERE IdProducto = @id";
 
-        DateTime ahora = DateTime.Now;
+        DateTime ahora = FechaBolivia.Ahora();
         producto.FechaActualizacion = ahora;
 
         using MySqlCommand command = CrearComando(query);
@@ -314,7 +315,7 @@ public sealed class MySqlProductoRepository : IRepositoryProducto
             WHERE IdProducto = @id
               AND Estado = 1";
 
-        DateTime ahora = DateTime.Now;
+        DateTime ahora = FechaBolivia.Ahora();
 
         using MySqlCommand command = CrearComando(query);
 
@@ -348,7 +349,7 @@ public sealed class MySqlProductoRepository : IRepositoryProducto
             WHERE IdProducto = @id
               AND Estado = 0";
 
-        DateTime ahora = DateTime.Now;
+        DateTime ahora = FechaBolivia.Ahora();
 
         using MySqlCommand command = CrearComando(query);
 

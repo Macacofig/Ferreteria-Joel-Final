@@ -1,5 +1,6 @@
 using MicroServicioProductos.Dominio.Entidades;
 using MicroServicioProductos.Dominio.Puertos;
+using MicroServicioProductos.Aplicacion.Utilidades;
 using MicroServicioProductos.Infraestructura.Conexion;
 using MySql.Data.MySqlClient;
 
@@ -107,7 +108,7 @@ public sealed class MySqlHistoricoProductoRepository : IRepositoryHistoricoProdu
 
         if (registro.FechaCambio == default)
         {
-            registro.FechaCambio = DateTime.Now;
+            registro.FechaCambio = FechaBolivia.Ahora();
         }
 
         using MySqlCommand command = CrearComando(query);

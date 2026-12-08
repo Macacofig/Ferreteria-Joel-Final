@@ -77,7 +77,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
 
             NormalizadorApellidos.Resultado apellidos =
                 NormalizadorApellidos.Normalizar(
-                    solicitud.Apellido,
+                    null,
                     solicitud.PrimerApellido,
                     solicitud.SegundoApellido);
 
@@ -103,7 +103,6 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
             Empleado empleado = new()
             {
                 Nombre = NormalizadorTexto.Colapsar(solicitud.Nombre),
-                Apellido = apellidos.Apellido,
                 PrimerApellido = apellidos.PrimerApellido,
                 SegundoApellido = apellidos.SegundoApellido,
                 NombreUsuario = nombreUsuario,
@@ -112,14 +111,14 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
                 CorreoElectronico = NormalizadorTexto.Colapsar(solicitud.CorreoElectronico),
                 Contrasena = null,
                 TokenActivacion = token,
-                TokenExpira = DateTime.Now.Add(VigenciaToken),
+                TokenExpira = FechaBolivia.Ahora().Add(VigenciaToken),
                 TokenUsado = false,
                 Estado = EstadoEmpleado.PendienteActivacion,
-                FechaRegistro = DateTime.Now,
+                FechaRegistro = FechaBolivia.Ahora(),
                 UsuarioCreacion = _contextoUsuario.IdEmpleado > 0
                     ? _contextoUsuario.IdEmpleado
                     : null,
-                FechaCreacion = DateTime.Now
+                FechaCreacion = FechaBolivia.Ahora()
             };
 
             int id = await Repositorio.InsertarAsync(empleado);
@@ -128,7 +127,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
 
             await _enviadorCorreo.EnviarActivacionAsync(
                 empleado.CorreoElectronico!,
-                $"{empleado.Nombre} {empleado.Apellido}".Trim(),
+                $"{empleado.Nombre} {empleado.PrimerApellido} {empleado.SegundoApellido}".Trim(),
                 enlace);
 
             return new ResultadoRegistro
@@ -193,13 +192,13 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
             await Repositorio.ReasignarTokenActivacionAsync(
                 empleado.IdEmpleado,
                 token,
-                DateTime.Now.Add(VigenciaToken));
+                FechaBolivia.Ahora().Add(VigenciaToken));
 
             string enlace = _constructorEnlace.Construir(token);
 
             await _enviadorCorreo.EnviarActivacionAsync(
                 empleado.CorreoElectronico,
-                $"{empleado.Nombre} {empleado.Apellido}".Trim(),
+                $"{empleado.Nombre} {empleado.PrimerApellido} {empleado.SegundoApellido}".Trim(),
                 enlace);
 
             return new ResultadoRegistro

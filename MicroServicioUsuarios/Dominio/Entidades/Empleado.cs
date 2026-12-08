@@ -5,12 +5,6 @@
         public int IdEmpleado { get; set; }
         public string Nombre { get; set; } = string.Empty;
 
-        /// <summary>
-        /// Apellidos completos (primer + segundo). Se conserva como campo
-        /// canónico para claims, perfil, personal y Keycloak.
-        /// </summary>
-        public string Apellido { get; set; } = string.Empty;
-
         /// <summary>Primer apellido del empleado.</summary>
         public string? PrimerApellido { get; set; }
 
@@ -18,7 +12,7 @@
         public string? SegundoApellido { get; set; }
 
         // Nombre de usuario generado automáticamente a partir del nombre y el
-        // apellido (por ejemplo "mlopez"). Es único a nivel de base de datos.
+        // primer apellido (por ejemplo "mlopez"). Es único a nivel de base de datos.
         public string? NombreUsuario { get; set; }
 
         public string Rol { get; set; } = string.Empty;

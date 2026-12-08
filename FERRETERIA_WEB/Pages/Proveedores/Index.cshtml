@@ -113,22 +113,9 @@
                                 <span class="fj-pill" style="--pill: @(proveedor.Estado ? "var(--success)" : "var(--texto-ter)");">
                                     @(proveedor.Estado ? "Activo" : "Inactivo")
                                 </span>
-                                @if (!proveedor.Estado && proveedor.FechaBaja is DateTime fechaBaja)
-                                {
-                                    <span class="fj-nombre-sub">Baja: @fechaBaja.ToString("g", cultura)</span>
-                                }
                             </td>
                             <td class="fj-td-acciones">
                                 <div class="fj-acciones">
-                                    <a class="fj-btn fj-btn-ghost fj-btn-sm fj-btn-detalle"
-                                       asp-page="./Detalle"
-                                       asp-route-id="@proveedor.Id"
-                                       title="Consultar proveedor"
-                                       aria-label="Consultar proveedor">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>
-                                        Ver
-                                    </a>
-
                                     <a class="fj-btn fj-btn-edit fj-btn-sm"
                                        asp-page="./Editar"
                                        asp-route-id="@FERRETERIA__Joel.Ayudantes.UrlProtector.Cifrar(proveedor.Id.ToString())"

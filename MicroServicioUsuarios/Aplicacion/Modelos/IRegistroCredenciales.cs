@@ -9,8 +9,6 @@
     {
         string Nombre { get; }
 
-        string Apellido { get; }
-
         /// <summary>Primer apellido (compatible con formularios que envían solo Apellido).</summary>
         string? PrimerApellido { get; }
 

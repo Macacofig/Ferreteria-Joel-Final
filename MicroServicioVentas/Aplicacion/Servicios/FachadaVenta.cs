@@ -6,6 +6,7 @@ using MicroServicioVentas.Dominio.Entidades;
 using MicroServicioVentas.Dominio.Puertos;
 using MicroServicioVentas.Dominio.Resultados;
 using MicroServicioVentas.Infraestructura.Fabricas;
+using MicroServicioVentas.Aplicacion.Utilidades;
 using Microsoft.Extensions.Logging;
 
 namespace MicroServicioVentas.Aplicacion.Servicios;
@@ -119,7 +120,7 @@ public sealed class FachadaVenta : IFachadaVenta
 
         PreparacionVenta datos = preparacion.Valor!;
         string correlationId = Guid.NewGuid().ToString("N");
-        DateTime ahora = DateTime.Now;
+        DateTime ahora = FechaBolivia.Ahora();
 
         Venta venta = new()
         {

@@ -1,5 +1,6 @@
 using MicroServicioVentas.Dominio.Entidades;
 using MicroServicioVentas.Dominio.Puertos;
+using MicroServicioVentas.Aplicacion.Utilidades;
 using MicroServicioVentas.Infraestructura.Conexion;
 using MySql.Data.MySqlClient;
 
@@ -317,7 +318,7 @@ public sealed class MySqlVentaRepository : IRepositorioVenta
         using MySqlCommand command = CrearComando(query);
         command.Parameters.AddWithValue("@id", idVenta);
         command.Parameters.AddWithValue("@estado", estado);
-        command.Parameters.AddWithValue("@fecha", DateTime.Now);
+        command.Parameters.AddWithValue("@fecha", FechaBolivia.Ahora());
 
         return await command.ExecuteNonQueryAsync(ct) > 0;
     }

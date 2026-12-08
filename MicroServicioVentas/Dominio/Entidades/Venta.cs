@@ -1,5 +1,7 @@
 using MicroServicioVentas.Dominio.Constantes;
 
+using MicroServicioVentas.Aplicacion.Utilidades;
+
 namespace MicroServicioVentas.Dominio.Entidades;
 
 /// <summary>
@@ -37,7 +39,7 @@ public sealed class Venta
 
     public decimal MontoTotal { get; set; }
 
-    public DateTime FechaRegistro { get; set; } = DateTime.Now;
+    public DateTime FechaRegistro { get; set; } = FechaBolivia.Ahora();
 
     public DateTime? FechaActualizacion { get; set; }
 
