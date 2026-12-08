@@ -26,18 +26,43 @@
 
 .reportes-filtros-form {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
-    align-items: end;
-    gap: 1rem 1.125rem;
+    grid-template-columns: minmax(220px, 1fr) minmax(220px, 1fr) auto;
+    align-items: start;
+    gap: 1.25rem;
+}
+
+.reportes-filtros-form > input[type="hidden"] {
+    display: none;
+}
+
+.reportes-filtros-form .fj-input {
+    height: 2.625rem;
+}
+
+.reportes-filtros-form .fj-help {
+    font-size: 0.8rem;
+    color: #6b7280;
+    margin-top: 0.35rem;
+    line-height: 1.35;
 }
 
 .reportes-filtros-acciones {
     display: flex;
+    flex-direction: column;
+    gap: 0.4375rem;
+    align-self: start;
+}
+
+.reportes-filtros-acciones-botones {
+    display: flex;
     align-items: center;
-    gap: 0.5rem;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    min-height: 2.625rem;
 }
 
     .reportes-filtros-acciones .fj-btn {
+        min-height: 2.625rem;
         white-space: nowrap;
     }
 
@@ -45,9 +70,19 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.625rem;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
     padding-top: 1rem;
     border-top: 0.0625rem solid var(--borde-suave);
+}
+
+.reportes-exportar-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
 }
 
 .reportes-exportar-titulo {
@@ -332,8 +367,11 @@
 
     .reportes-filtros-acciones {
         grid-column: 1 / -1;
-        justify-content: flex-end;
     }
+
+        .reportes-filtros-acciones > .fj-form-label {
+            display: none;
+        }
 
     .reportes-meta {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -359,11 +397,19 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .reportes-filtros-acciones {
+    .reportes-filtros-acciones-botones {
         justify-content: stretch;
     }
 
-        .reportes-filtros-acciones .fj-btn {
+        .reportes-filtros-acciones-botones .fj-btn {
+            flex: 1;
+        }
+
+    .reportes-exportar-acciones {
+        width: 100%;
+    }
+
+        .reportes-exportar-acciones .fj-btn {
             flex: 1;
         }
 }

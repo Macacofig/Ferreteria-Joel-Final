@@ -214,15 +214,14 @@
                                     @producto.CantidadStock
                                 </span>
                             </td>
-                            <td class="fj-auditoria">
+                            <td>
                                 <span class="fj-pill" style="--pill: @(producto.Estado == 1 ? "var(--success)" : "var(--texto-ter)");">@(producto.Estado == 1 ? "Activo" : "Inactivo")</span>
                             </td>
                             <td class="fj-td-acciones">
                                 <div class="fj-acciones">
-                                    <form method="post"
+<form method="post"
                                           asp-page-handler="IrHistorico"
-                                          class="fj-inline-form"
-                                          data-fj-confirm="¿Desea ver el histórico del producto '@producto.Nombre'?">
+                                          class="fj-inline-form">
                                         <input type="hidden" name="idProducto" value="@producto.IdProducto" />
                                         <button type="submit" class="fj-btn fj-btn-ghost fj-btn-sm fj-btn-detalle" title="Ver histórico" aria-label="Ver histórico">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>

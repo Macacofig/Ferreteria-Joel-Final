@@ -40,8 +40,11 @@
                 <span class="fj-help">Medio empleado para cancelar la venta.</span>
             </div>
             <div class="reportes-filtros-acciones">
-                <a asp-page="/Reportes/Estadisticas" class="fj-btn fj-btn-ghost">Restablecer</a>
-                <button class="fj-btn fj-btn-primary" type="submit">Generar informe</button>
+                <span class="fj-form-label" aria-hidden="true">&nbsp;</span>
+                <div class="reportes-filtros-acciones-botones">
+                    <a asp-page="/Reportes/Estadisticas" class="fj-btn fj-btn-ghost">Restablecer</a>
+                    <button class="fj-btn fj-btn-primary" type="submit">Generar informe</button>
+                </div>
             </div>
         </form>
 
@@ -49,12 +52,14 @@
         {
             <div class="reportes-exportar">
                 <span class="reportes-exportar-titulo">EXPORTAR</span>
-                <a class="fj-btn fj-btn-ghost" asp-page-handler="Pdf" asp-route-cantidadMinima="@Model.CantidadMinima" asp-route-metodoPago="@Model.MetodoPago">
-                    Descargar PDF
-                </a>
-                <a class="fj-btn fj-btn-ghost" asp-page-handler="Excel" asp-route-cantidadMinima="@Model.CantidadMinima" asp-route-metodoPago="@Model.MetodoPago">
-                    Descargar Excel
-                </a>
+                <div class="reportes-exportar-acciones">
+                    <a class="fj-btn fj-btn-ghost" asp-page-handler="Pdf" asp-route-cantidadMinima="@Model.CantidadMinima" asp-route-metodoPago="@Model.MetodoPago">
+                        Descargar PDF
+                    </a>
+                    <a class="fj-btn fj-btn-ghost" asp-page-handler="Excel" asp-route-cantidadMinima="@Model.CantidadMinima" asp-route-metodoPago="@Model.MetodoPago">
+                        Descargar Excel
+                    </a>
+                </div>
             </div>
         }
     </section>

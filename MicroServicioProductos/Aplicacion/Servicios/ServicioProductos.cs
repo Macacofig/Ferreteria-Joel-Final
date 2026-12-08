@@ -233,8 +233,9 @@ public sealed class ServicioProductos : IServicioProductos
 
         return await EjecutarConTransaccionAsync(async token =>
         {
-            // Precio anterior y nuevo se escriben en la misma transacción que
-            // la UPDATE: no puede quedar un precio sin su registro de auditoría.
+            // La UPDATE del producto siempre se aplica, incluida la auditoría
+            // de modificación. El histórico solo se escribe cuando cambia el
+            // precio, dentro de la misma transacción que la UPDATE.
             bool guardado = await _productos.ActualizarAsync(actualizado, token);
 
             if (!guardado)
@@ -244,18 +245,21 @@ public sealed class ServicioProductos : IServicioProductos
                     "El producto no existe o no está activo.");
             }
 
-            await _historico.RegistrarAsync(new HistoricoProducto
+            if (actual.PrecioVenta != actualizado.PrecioVenta)
             {
-                IdProducto = idProducto,
-                Accion = "UPDATE",
-                PrecioAnterior = actual.PrecioVenta,
-                PrecioNuevo = actualizado.PrecioVenta,
-                StockAnterior = actual.CantidadStock,
-                StockNuevo = actualizado.CantidadStock,
-                Detalle = $"Actualización de producto realizada por {usuario}.",
-                FechaCambio = ahora,
-                IdEmpleadoResponsable = idEmpleado
-            }, token);
+                await _historico.RegistrarAsync(new HistoricoProducto
+                {
+                    IdProducto = idProducto,
+                    Accion = "UPDATE",
+                    PrecioAnterior = actual.PrecioVenta,
+                    PrecioNuevo = actualizado.PrecioVenta,
+                    StockAnterior = actual.CantidadStock,
+                    StockNuevo = actualizado.CantidadStock,
+                    Detalle = $"Actualización de producto realizada por {usuario}.",
+                    FechaCambio = ahora,
+                    IdEmpleadoResponsable = idEmpleado
+                }, token);
+            }
 
             return Result.OkConMensaje("Producto actualizado correctamente.");
         }, ct);
