@@ -179,7 +179,7 @@
                             <td class="fj-td-secundario">
                                 @(string.IsNullOrWhiteSpace(marca.PaisOrigen) ? "—" : marca.PaisOrigen)
                             </td>
-                            <td class="fj-auditoria">
+                            <td>
                                 <span class="fj-pill" style="--pill: @(marca.Estado == 1 ? "var(--success)" : "var(--texto-ter)");">@(marca.Estado == 1 ? "Activo" : "Inactivo")</span>
                             </td>
                             <td class="fj-td-acciones">

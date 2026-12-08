@@ -190,7 +190,7 @@
                             <td class="fj-td-secundario">
                                 @(string.IsNullOrWhiteSpace(categoria.Descripcion) ? "—" : categoria.Descripcion)
                             </td>
-                            <td class="fj-auditoria">
+                            <td>
                                 <span class="fj-pill" style="--pill: @(categoria.Estado == 1 ? "var(--success)" : "var(--texto-ter)");">@(categoria.Estado == 1 ? "Activo" : "Inactivo")</span>
                             </td>
                             <td class="fj-td-acciones">
