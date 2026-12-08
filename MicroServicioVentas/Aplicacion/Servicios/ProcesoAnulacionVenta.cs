@@ -12,31 +12,36 @@ using Microsoft.Extensions.Logging;
 namespace MicroServicioVentas.Aplicacion.Servicios;
 
 /// <summary>
-/// Fachada del proceso de anulación. Ejecuta una saga independiente: solicita
-/// la restauración de stock a Productos y solo confirma la anulación lógica de
-/// la venta cuando el participante responde correctamente.
+/// Caso de uso de anulación. Ejecuta una saga independiente: solicita la
+/// restauración de stock a Productos y solo confirma la anulación lógica de la
+/// venta cuando el participante responde correctamente. La clave de
+/// idempotencia se reserva en la misma transacción que la saga.
 /// </summary>
-public sealed class FachadaAnulacion : IFachadaAnulacion
+public sealed class ProcesoAnulacionVenta : IProcesoAnulacionVenta
 {
+    private const string TipoIdempotencia = EventosSaga.VentaCancelar;
     private static readonly TimeSpan LimiteSaga = TimeSpan.FromSeconds(35);
 
     private readonly CreadorRepositorio<IRepositorioVenta> _creadorVentas;
     private readonly CreadorRepositorio<IRepositorioSaga> _creadorSagas;
-    private readonly IFachadaActualizacion _actualizacion;
+    private readonly CreadorRepositorio<IRepositorioIdempotencia> _creadorIdempotencia;
+    private readonly IGestorActualizacionStock _actualizacion;
     private readonly IUnidadDeTrabajo _unidad;
     private readonly IEsperaSagas _esperas;
-    private readonly ILogger<FachadaAnulacion> _logger;
+    private readonly ILogger<ProcesoAnulacionVenta> _logger;
 
-    public FachadaAnulacion(
+    public ProcesoAnulacionVenta(
         CreadorRepositorio<IRepositorioVenta> creadorVentas,
         CreadorRepositorio<IRepositorioSaga> creadorSagas,
-        IFachadaActualizacion actualizacion,
+        CreadorRepositorio<IRepositorioIdempotencia> creadorIdempotencia,
+        IGestorActualizacionStock actualizacion,
         IUnidadDeTrabajo unidad,
         IEsperaSagas esperas,
-        ILogger<FachadaAnulacion> logger)
+        ILogger<ProcesoAnulacionVenta> logger)
     {
         _creadorVentas = creadorVentas;
         _creadorSagas = creadorSagas;
+        _creadorIdempotencia = creadorIdempotencia;
         _actualizacion = actualizacion;
         _unidad = unidad;
         _esperas = esperas;
@@ -48,6 +53,7 @@ public sealed class FachadaAnulacion : IFachadaAnulacion
         string motivo,
         int idEmpleado,
         string nombreEmpleado,
+        string? claveIdempotencia,
         string? token,
         CancellationToken ct = default)
     {
@@ -71,6 +77,34 @@ public sealed class FachadaAnulacion : IFachadaAnulacion
         if (idEmpleado <= 0)
         {
             return Fallo("No se pudo identificar al empleado que anula la venta.");
+        }
+
+        string clave = IdempotenciaVentas.NormalizarClave(claveIdempotencia);
+
+        // Un reintento con la misma clave devuelve la anulación ya confirmada
+        // sin volver a tocar la venta ni el stock.
+        IRepositorioIdempotencia idempotenciaPrevia =
+            _creadorIdempotencia.CrearRepositorio();
+        RegistroIdempotencia? previo =
+            await idempotenciaPrevia.ObtenerAsync(clave, ct);
+
+        if (previo is not null)
+        {
+            ResultadoVentaDto? cacheado =
+                IdempotenciaVentas.LeerRespuesta(previo);
+
+            if (IdempotenciaVentas.EstaCompletada(previo)
+                && cacheado is not null)
+            {
+                return cacheado;
+            }
+
+            if (IdempotenciaVentas.DebeBloquear(previo))
+            {
+                return Fallo(
+                    "La anulación ya está siendo procesada. Espere unos " +
+                    "segundos y consulte el historial.");
+            }
         }
 
         IRepositorioVenta ventas = _creadorVentas.CrearRepositorio();
@@ -100,9 +134,11 @@ public sealed class FachadaAnulacion : IFachadaAnulacion
         }
 
         IRepositorioSaga sagasConsulta = _creadorSagas.CrearRepositorio();
-        SagaState? sagaExistente = await sagasConsulta.ObtenerPorVentaYTipoAsync(idVenta, TiposSaga.AnulacionVenta, ct);
+        SagaState? sagaExistente = await sagasConsulta.ObtenerPorVentaYTipoAsync(
+            idVenta, TiposSaga.AnulacionVenta, ct);
         if (sagaExistente is not null &&
-            (sagaExistente.Estado == EstadosSaga.Pendiente || sagaExistente.Estado == EstadosSaga.Compensando))
+            (sagaExistente.Estado == EstadosSaga.Pendiente ||
+             sagaExistente.Estado == EstadosSaga.Compensando))
         {
             return Fallo(
                 "Ya hay una anulación en proceso para esta venta. Espere unos segundos.",
@@ -138,6 +174,37 @@ public sealed class FachadaAnulacion : IFachadaAnulacion
 
             IRepositorioVenta repoVentas = _creadorVentas.CrearRepositorio();
             IRepositorioSaga sagas = _creadorSagas.CrearRepositorio();
+            IRepositorioIdempotencia idempotencia =
+                _creadorIdempotencia.CrearRepositorio();
+
+            bool reservada = await idempotencia.ReclamarAsync(
+                clave,
+                TipoIdempotencia,
+                IdempotenciaVentas.VigenciaEnProceso,
+                ct);
+
+            if (!reservada)
+            {
+                RegistroIdempotencia? concurrente =
+                    await idempotencia.ObtenerAsync(clave, ct);
+
+                await _unidad.RevertirAsync();
+                _esperas.Olvidar(correlationId);
+
+                ResultadoVentaDto? cacheado = concurrente is null
+                    ? null
+                    : IdempotenciaVentas.LeerRespuesta(concurrente);
+
+                if (IdempotenciaVentas.EstaCompletada(concurrente)
+                    && cacheado is not null)
+                {
+                    return cacheado;
+                }
+
+                return Fallo(
+                    "La anulación ya está siendo procesada. Espere unos " +
+                    "segundos y consulte el historial.");
+            }
 
             bool marcada = await repoVentas.OutboxEstadoAsync(
                 idVenta,
@@ -196,12 +263,49 @@ public sealed class FachadaAnulacion : IFachadaAnulacion
 
         if (resultado is null)
         {
+            await GuardarResultadoAsync(
+                clave,
+                EstadosIdempotencia.Pendiente,
+                null);
+
             return Fallo(
                 "La saga de anulación no respondió a tiempo. La operación quedará " +
                 "registrada para recuperación.");
         }
 
+        await GuardarResultadoAsync(
+            clave,
+            resultado.Exito
+                ? EstadosIdempotencia.Completado
+                : EstadosIdempotencia.Fallido,
+            resultado);
+
         return resultado;
+    }
+
+    private async Task GuardarResultadoAsync(
+        string clave,
+        string estado,
+        ResultadoVentaDto? resultado)
+    {
+        try
+        {
+            IRepositorioIdempotencia idempotencia =
+                _creadorIdempotencia.CrearRepositorio();
+
+            await idempotencia.ActualizarResultadoAsync(
+                clave,
+                estado,
+                IdempotenciaVentas.Serializar(resultado),
+                CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "No se pudo persistir el resultado idempotente {Clave}",
+                clave);
+        }
     }
 
     private static ResultadoVentaDto Fallo(

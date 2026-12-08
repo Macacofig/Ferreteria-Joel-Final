@@ -245,6 +245,7 @@
 
             <form method="post" asp-page-handler="Anular" id="ventasAnularForm" class="fj-form">
                 <input type="hidden" id="ventasAnularId" name="IdVenta" value="" />
+                <input type="hidden" asp-for="ClaveIdempotencia" />
 
                 <div class="fj-form-field">
                     <label for="ventasAnularMotivo">Motivo de la anulación</label>

@@ -1,5 +1,6 @@
 using FERRETERIA__Joel.Dominio.Constantes;
 using FERRETERIA__Joel.Ayudantes;
+using FERRETERIA__Joel.Fachadas;
 using FERRETERIA__Joel.Servicios;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,19 +12,19 @@ namespace FERRETERIA__Joel.Pages
     /// Comprobante/recibo de una venta. El identificador viaja cifrado en la
     /// ruta (token) para no exponer el id; el descifrado está delegado en
     /// <see cref="FERRETERIA__Joel.Ayudantes.UrlProtector"/>. Los datos y el PDF
-    /// se piden a ServicioVentas con el JWT de la sesión.
+    /// se solicitan a través de <see cref="IFachadaVenta"/>.
     /// </summary>
     [Authorize]
     public class VentaComprobanteModel : PageModel
     {
-        private readonly VentasApiCliente _api;
+        private readonly IFachadaVenta _fachadaVenta;
         private readonly ILogger<VentaComprobanteModel> _logger;
 
         public VentaComprobanteModel(
-            VentasApiCliente api,
+            IFachadaVenta fachadaVenta,
             ILogger<VentaComprobanteModel> logger)
         {
-            _api = api;
+            _fachadaVenta = fachadaVenta;
             _logger = logger;
         }
 
@@ -51,8 +52,7 @@ namespace FERRETERIA__Joel.Pages
 
             try
             {
-                byte[]? pdf = await _api.ObtenerComprobantePdfAsync(
-                    ObtenerToken(),
+                byte[]? pdf = await _fachadaVenta.ObtenerComprobantePdfAsync(
                     idVenta);
 
                 if (pdf is null)
@@ -85,8 +85,7 @@ namespace FERRETERIA__Joel.Pages
 
             try
             {
-                Comprobante = await _api.ObtenerComprobanteAsync(
-                    ObtenerToken(),
+                Comprobante = await _fachadaVenta.ObtenerComprobanteAsync(
                     idVenta);
             }
             catch (VentasApiException ex)
@@ -120,12 +119,6 @@ namespace FERRETERIA__Joel.Pages
             return estado == EstadoVenta.Registrada
                 ? "Registrada"
                 : "Anulada";
-        }
-
-        private string? ObtenerToken()
-        {
-            return HttpContext.Session.GetString(
-                UsuariosApiCliente.ClaveSesionJwt);
         }
     }
 }

@@ -12,35 +12,38 @@ using Microsoft.Extensions.Logging;
 namespace MicroServicioVentas.Aplicacion.Servicios;
 
 /// <summary>
-/// Fachada (Facade) del proceso de registro de venta. Valida la solicitud con
-/// datos reales de Clientes y Productos, calcula los descuentos con Strategy y
-/// coordina la saga: persiste la venta y el comando de stock en la misma
-/// transacción local (Outbox) y espera el desenlace de la saga orquestada.
+/// Caso de uso del proceso de registro de venta. Valida la solicitud con datos
+/// reales de Clientes y Productos, calcula los descuentos con Strategy y
+/// coordina la saga: persiste la venta, la clave de idempotencia y el comando
+/// de stock en la misma transacción local (Outbox) y espera el desenlace.
 /// </summary>
-public sealed class FachadaVenta : IFachadaVenta
+public sealed class ProcesoRegistroVenta : IProcesoRegistroVenta
 {
+    private const string TipoIdempotencia = EventosSaga.VentaRegistrar;
     private static readonly TimeSpan LimiteSaga = TimeSpan.FromSeconds(35);
 
     private readonly IClientesConsulta _clientes;
     private readonly IProductosConsulta _productos;
     private readonly ICalculadoraVenta _calculadora;
-    private readonly IFachadaActualizacion _actualizacion;
+    private readonly IGestorActualizacionStock _actualizacion;
     private readonly CreadorRepositorio<IRepositorioVenta> _creadorVentas;
     private readonly CreadorRepositorio<IRepositorioSaga> _creadorSagas;
+    private readonly CreadorRepositorio<IRepositorioIdempotencia> _creadorIdempotencia;
     private readonly IUnidadDeTrabajo _unidad;
     private readonly IEsperaSagas _esperas;
-    private readonly ILogger<FachadaVenta> _logger;
+    private readonly ILogger<ProcesoRegistroVenta> _logger;
 
-    public FachadaVenta(
+    public ProcesoRegistroVenta(
         IClientesConsulta clientes,
         IProductosConsulta productos,
         ICalculadoraVenta calculadora,
-        IFachadaActualizacion actualizacion,
+        IGestorActualizacionStock actualizacion,
         CreadorRepositorio<IRepositorioVenta> creadorVentas,
         CreadorRepositorio<IRepositorioSaga> creadorSagas,
+        CreadorRepositorio<IRepositorioIdempotencia> creadorIdempotencia,
         IUnidadDeTrabajo unidad,
         IEsperaSagas esperas,
-        ILogger<FachadaVenta> logger)
+        ILogger<ProcesoRegistroVenta> logger)
     {
         _clientes = clientes;
         _productos = productos;
@@ -48,6 +51,7 @@ public sealed class FachadaVenta : IFachadaVenta
         _actualizacion = actualizacion;
         _creadorVentas = creadorVentas;
         _creadorSagas = creadorSagas;
+        _creadorIdempotencia = creadorIdempotencia;
         _unidad = unidad;
         _esperas = esperas;
         _logger = logger;
@@ -104,6 +108,35 @@ public sealed class FachadaVenta : IFachadaVenta
                 {
                     ["empleado"] = "El token no contiene id_empleado."
                 });
+        }
+
+        string claveIdempotencia =
+            IdempotenciaVentas.NormalizarClave(solicitud.ClaveIdempotencia);
+
+        // Validación temprana: un reintento de red o un doble clic con la misma
+        // clave devuelve el resultado ya persistido sin volver a ejecutar nada.
+        IRepositorioIdempotencia idempotenciaPrevia =
+            _creadorIdempotencia.CrearRepositorio();
+        RegistroIdempotencia? previo =
+            await idempotenciaPrevia.ObtenerAsync(claveIdempotencia, ct);
+
+        if (previo is not null)
+        {
+            ResultadoVentaDto? cacheado =
+                IdempotenciaVentas.LeerRespuesta(previo);
+
+            if (IdempotenciaVentas.EstaCompletada(previo)
+                && cacheado is not null)
+            {
+                return cacheado;
+            }
+
+            if (IdempotenciaVentas.DebeBloquear(previo))
+            {
+                return Fallo(
+                    "La venta ya está siendo procesada. Espere unos segundos " +
+                    "y consulte el historial antes de reintentar.");
+            }
         }
 
         Result<PreparacionVenta> preparacion =
@@ -164,6 +197,41 @@ public sealed class FachadaVenta : IFachadaVenta
 
             IRepositorioVenta ventas = _creadorVentas.CrearRepositorio();
             IRepositorioSaga sagas = _creadorSagas.CrearRepositorio();
+            IRepositorioIdempotencia idempotencia =
+                _creadorIdempotencia.CrearRepositorio();
+
+            // La reserva de la clave ocurre dentro de la misma transacción que
+            // la venta: si algo falla, no queda una operación marcada como
+            // procesada sin su efecto persistido. ReclamarAsync también admite
+            // reintentos legítimos de un intento anterior fallido.
+            bool reservada = await idempotencia.ReclamarAsync(
+                claveIdempotencia,
+                TipoIdempotencia,
+                IdempotenciaVentas.VigenciaEnProceso,
+                ct);
+
+            if (!reservada)
+            {
+                RegistroIdempotencia? concurrente =
+                    await idempotencia.ObtenerAsync(claveIdempotencia, ct);
+
+                await _unidad.RevertirAsync();
+                _esperas.Olvidar(correlationId);
+
+                ResultadoVentaDto? cacheado = concurrente is null
+                    ? null
+                    : IdempotenciaVentas.LeerRespuesta(concurrente);
+
+                if (IdempotenciaVentas.EstaCompletada(concurrente)
+                    && cacheado is not null)
+                {
+                    return cacheado;
+                }
+
+                return Fallo(
+                    "La venta ya está siendo procesada. Espere unos segundos " +
+                    "y consulte el historial antes de reintentar.");
+            }
 
             int idVenta = await ventas.InsertarAsync(venta, detalles, ct);
             venta.IdVenta = idVenta;
@@ -213,6 +281,11 @@ public sealed class FachadaVenta : IFachadaVenta
 
         if (resultado is null)
         {
+            await GuardarResultadoAsync(
+                claveIdempotencia,
+                EstadosIdempotencia.Pendiente,
+                null);
+
             _logger.LogWarning(
                 "La saga de registro {CorrelationId} no respondió a tiempo.",
                 correlationId);
@@ -222,7 +295,43 @@ public sealed class FachadaVenta : IFachadaVenta
                 "pendiente y será recuperada automáticamente.");
         }
 
+        await GuardarResultadoAsync(
+            claveIdempotencia,
+            resultado.Exito
+                ? EstadosIdempotencia.Completado
+                : EstadosIdempotencia.Fallido,
+            resultado);
+
         return resultado;
+    }
+
+    // ===================== Idempotencia =====================
+
+    private async Task GuardarResultadoAsync(
+        string clave,
+        string estado,
+        ResultadoVentaDto? resultado)
+    {
+        try
+        {
+            IRepositorioIdempotencia idempotencia =
+                _creadorIdempotencia.CrearRepositorio();
+
+            await idempotencia.ActualizarResultadoAsync(
+                clave,
+                estado,
+                IdempotenciaVentas.Serializar(resultado),
+                CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            // La venta ya quedó persistida; un fallo al guardar la respuesta
+            // idempotente no debe romper la respuesta al usuario.
+            _logger.LogError(
+                ex,
+                "No se pudo persistir el resultado idempotente {Clave}",
+                clave);
+        }
     }
 
     // ===================== Preparación y validaciones =====================

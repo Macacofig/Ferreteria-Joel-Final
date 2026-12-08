@@ -127,9 +127,14 @@ CREATE TABLE outbox (
 -- TABLA TÉCNICA: Idempotencia (consumidores de comandos)
 -- ============================================================
 CREATE TABLE idempotencia (
-    Clave VARCHAR(128) PRIMARY KEY COMMENT 'venta:{idVenta}:descontar|restaurar',
-    TipoEvento VARCHAR(100) NOT NULL COMMENT 'producto.descontar, producto.restaurar',
-    FechaRegistro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    Clave VARCHAR(128) PRIMARY KEY COMMENT 'Clave enviada por el cliente o venta:{idVenta}:descontar|restaurar',
+    TipoEvento VARCHAR(100) NOT NULL COMMENT 'venta.registrar, venta.anular, producto.descontar, producto.restaurar',
+    Estado VARCHAR(20) NOT NULL DEFAULT 'EnProceso'
+        COMMENT 'EnProceso|Completado|Pendiente|Fallido',
+    Respuesta JSON NULL COMMENT 'Resultado serializado de la operación',
+    FechaRegistro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FechaActualizacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB COMMENT='Claves procesadas para evitar duplicados';
 
 -- ============================================================
@@ -248,6 +253,51 @@ SET @sql = (
             AND TABLE_NAME = 'venta'
             AND COLUMN_NAME = 'IdEmpleadoResponsable') > 0,
         'ALTER TABLE venta DROP COLUMN IdEmpleadoResponsable',
+        'SELECT 1'
+    )
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+-- ============================================================
+-- MIGRACIÓN DE IDEMPOTENCIA: estado y respuesta de la operación
+-- ============================================================
+SET @sql = (
+    SELECT IF(
+        (SELECT COUNT(*) FROM information_schema.COLUMNS
+          WHERE TABLE_SCHEMA = 'bdventas'
+            AND TABLE_NAME = 'idempotencia'
+            AND COLUMN_NAME = 'Estado') = 0,
+        'ALTER TABLE idempotencia ADD COLUMN Estado VARCHAR(20) NOT NULL DEFAULT ''EnProceso'' AFTER TipoEvento',
+        'SELECT 1'
+    )
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @sql = (
+    SELECT IF(
+        (SELECT COUNT(*) FROM information_schema.COLUMNS
+          WHERE TABLE_SCHEMA = 'bdventas'
+            AND TABLE_NAME = 'idempotencia'
+            AND COLUMN_NAME = 'Respuesta') = 0,
+        'ALTER TABLE idempotencia ADD COLUMN Respuesta JSON NULL AFTER Estado',
+        'SELECT 1'
+    )
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @sql = (
+    SELECT IF(
+        (SELECT COUNT(*) FROM information_schema.COLUMNS
+          WHERE TABLE_SCHEMA = 'bdventas'
+            AND TABLE_NAME = 'idempotencia'
+            AND COLUMN_NAME = 'FechaActualizacion') = 0,
+        'ALTER TABLE idempotencia ADD COLUMN FechaActualizacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER FechaRegistro',
         'SELECT 1'
     )
 );
