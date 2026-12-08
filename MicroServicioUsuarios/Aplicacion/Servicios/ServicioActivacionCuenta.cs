@@ -64,7 +64,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
             }
 
             return ResultadoActivacion.Valido(
-                empleado.Nombre.Trim());
+                $"{empleado.Nombre} {empleado.PrimerApellido} {empleado.SegundoApellido}".Trim());
         }
 
         /// <summary>
@@ -88,7 +88,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
                     solicitud.ConfirmarContrasena);
 
             string nombreEmpleado =
-                empleado.Nombre.Trim();
+                $"{empleado.Nombre} {empleado.PrimerApellido} {empleado.SegundoApellido}".Trim();
 
             if (errores.Any())
             {
@@ -132,7 +132,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
                             ?? empleado.IdEmpleado.ToString(),
                         CorreoElectronico = empleado.CorreoElectronico ?? string.Empty,
                         NombreCompleto =
-                            empleado.Nombre.Trim(),
+                            $"{empleado.Nombre} {empleado.PrimerApellido} {empleado.SegundoApellido}".Trim(),
                         Contrasena = contrasena,
                         Rol = RolesSistema.Normalizar(empleado.Rol),
                         IdEmpleado = empleado.IdEmpleado

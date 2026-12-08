@@ -29,7 +29,8 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
         private const string ColumnasPublicas = @"
             IdEmpleado,
             Nombre,
-
+            PrimerApellido,
+            SegundoApellido,
             NombreUsuario,
             Rol,
             Telefono,
@@ -51,7 +52,8 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
         private const string ColumnasActivacion = @"
             IdEmpleado,
             Nombre,
-
+            PrimerApellido,
+            SegundoApellido,
             NombreUsuario,
             Rol,
             Telefono,
@@ -76,7 +78,8 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
         private const string ColumnasCredenciales = @"
             IdEmpleado,
             Nombre,
-
+            PrimerApellido,
+            SegundoApellido,
             NombreUsuario,
             Rol,
             Telefono,
@@ -119,6 +122,8 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
                 INSERT INTO empleado
                 (
                     Nombre,
+                    PrimerApellido,
+                    SegundoApellido,
                     NombreUsuario,
                     Rol,
                     Telefono,
@@ -136,6 +141,8 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
                 VALUES
                 (
                     @nombre,
+                    @primerApellido,
+                    @segundoApellido,
                     @nombreUsuario,
                     @rol,
                     @telefono,
@@ -157,6 +164,12 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
             using MySqlCommand command = new MySqlCommand(query, connection);
 
             command.Parameters.AddWithValue("@nombre", empleado.Nombre);
+            command.Parameters.AddWithValue(
+                "@primerApellido",
+                (object?)empleado.PrimerApellido ?? DBNull.Value);
+            command.Parameters.AddWithValue(
+                "@segundoApellido",
+                (object?)empleado.SegundoApellido ?? DBNull.Value);
             command.Parameters.AddWithValue(
                 "@nombreUsuario",
                 (object?)empleado.NombreUsuario ?? DBNull.Value);
@@ -492,6 +505,8 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
                 UPDATE empleado
                 SET
                     Nombre = @nombre,
+                    PrimerApellido = @primerApellido,
+                    SegundoApellido = @segundoApellido,
                     Rol = @rol,
                     Telefono = @telefono,
                     CorreoElectronico = @correoElectronico,
@@ -507,6 +522,12 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
 
             command.Parameters.AddWithValue("@id", empleado.IdEmpleado);
             command.Parameters.AddWithValue("@nombre", empleado.Nombre);
+            command.Parameters.AddWithValue(
+                "@primerApellido",
+                (object?)empleado.PrimerApellido ?? DBNull.Value);
+            command.Parameters.AddWithValue(
+                "@segundoApellido",
+                (object?)empleado.SegundoApellido ?? DBNull.Value);
             command.Parameters.AddWithValue("@rol", empleado.Rol);
             command.Parameters.AddWithValue("@telefono", empleado.Telefono);
             command.Parameters.AddWithValue(
@@ -711,10 +732,18 @@ namespace FERRETERIA__Joel.Infraestructura.Repositorios
         /// </summary>
         private static Empleado MapearEmpleado(MySqlDataReader reader)
         {
+            NormalizadorApellidos.Resultado apellidos =
+                NormalizadorApellidos.Normalizar(
+                    null,
+                    ObtenerTexto(reader, "PrimerApellido"),
+                    ObtenerTexto(reader, "SegundoApellido"));
+
             return new Empleado
             {
                 IdEmpleado = reader.GetInt32("IdEmpleado"),
                 Nombre = reader["Nombre"].ToString() ?? "",
+                PrimerApellido = apellidos.PrimerApellido,
+                SegundoApellido = apellidos.SegundoApellido,
                 NombreUsuario = ObtenerTexto(reader, "NombreUsuario"),
                 Rol = reader["Rol"].ToString() ?? "",
                 Telefono = reader["Telefono"].ToString() ?? "",

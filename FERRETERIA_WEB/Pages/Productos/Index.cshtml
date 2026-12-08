@@ -219,13 +219,16 @@
                             </td>
                             <td class="fj-td-acciones">
                                 <div class="fj-acciones">
-                                    <a class="fj-btn fj-btn-ghost fj-btn-sm fj-btn-detalle"
-                                       asp-page="/Productos/Historico"
-                                       asp-route-id="@producto.IdProducto"
-                                       title="Ver histórico">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
-                                        Ver Histórico
-                                    </a>
+                                    <form method="post"
+                                          asp-page-handler="IrHistorico"
+                                          class="fj-inline-form"
+                                          data-fj-confirm="¿Desea ver el histórico del producto '@producto.Nombre'?">
+                                        <input type="hidden" name="idProducto" value="@producto.IdProducto" />
+                                        <button type="submit" class="fj-btn fj-btn-ghost fj-btn-sm fj-btn-detalle" title="Ver histórico" aria-label="Ver histórico">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+                                            Ver Histórico
+                                        </button>
+                                    </form>
 
                                     @if (producto.Estado == 1)
                                     {

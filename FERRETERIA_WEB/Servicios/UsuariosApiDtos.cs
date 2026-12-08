@@ -24,6 +24,10 @@ namespace FERRETERIA__Joel.Servicios
 
         public string Nombre { get; set; } = string.Empty;
 
+        public string? PrimerApellido { get; set; }
+
+        public string? SegundoApellido { get; set; }
+
         public string? NombreUsuario { get; set; }
 
         public string Rol { get; set; } = string.Empty;
@@ -38,7 +42,7 @@ namespace FERRETERIA__Joel.Servicios
 
         public DateTime? FechaActualizacion { get; set; }
 
-        public string NombreCompleto => Nombre;
+        public string NombreCompleto => $"{Nombre} {PrimerApellido} {SegundoApellido}".Trim();
     }
 
     public class LoginApiRespuesta
@@ -54,6 +58,10 @@ namespace FERRETERIA__Joel.Servicios
     {
         public string Nombre { get; set; } = string.Empty;
 
+        public string PrimerApellido { get; set; } = string.Empty;
+
+        public string SegundoApellido { get; set; } = string.Empty;
+
         public string Telefono { get; set; } = string.Empty;
 
         public string CorreoElectronico { get; set; } = string.Empty;
@@ -64,6 +72,10 @@ namespace FERRETERIA__Joel.Servicios
     public class ActualizarUsuarioApi
     {
         public string Nombre { get; set; } = string.Empty;
+
+        public string PrimerApellido { get; set; } = string.Empty;
+
+        public string SegundoApellido { get; set; } = string.Empty;
 
         public string Telefono { get; set; } = string.Empty;
 

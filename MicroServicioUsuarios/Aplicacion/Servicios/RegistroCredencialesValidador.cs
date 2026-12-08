@@ -14,6 +14,12 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
         private const string MensajeNombre =
             "El nombre es obligatorio, debe tener máximo 100 caracteres y solo admite letras y espacios.";
 
+        private const string MensajePrimerApellido =
+            "El primer apellido es obligatorio, debe tener máximo 100 caracteres y solo admite letras y espacios.";
+
+        private const string MensajeSegundoApellido =
+            "El segundo apellido debe tener máximo 100 caracteres y solo admite letras y espacios.";
+
         private const string MensajeTelefono =
             "El teléfono debe tener 8 dígitos y comenzar con 6 o 7.";
 
@@ -49,6 +55,26 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
             if (!_credenciales.EsNombreValido(solicitud.Nombre))
             {
                 errores[nameof(IRegistroCredenciales.Nombre)] = MensajeNombre;
+            }
+
+            NormalizadorApellidos.Resultado apellidos =
+                NormalizadorApellidos.Normalizar(
+                    null,
+                    solicitud.PrimerApellido,
+                    solicitud.SegundoApellido);
+
+            if (apellidos.PrimerApellido.Length == 0
+                || !_credenciales.EsApellidoValido(apellidos.PrimerApellido))
+            {
+                errores[nameof(IRegistroCredenciales.PrimerApellido)] =
+                    MensajePrimerApellido;
+            }
+
+            if (apellidos.SegundoApellido is not null
+                && !_credenciales.EsApellidoValido(apellidos.SegundoApellido))
+            {
+                errores[nameof(IRegistroCredenciales.SegundoApellido)] =
+                    MensajeSegundoApellido;
             }
 
             if (!_credenciales.EsTelefonoValido(solicitud.Telefono))

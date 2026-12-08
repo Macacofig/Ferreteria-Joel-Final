@@ -146,7 +146,8 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
                 Usuario = new SesionUsuario
                 {
                     Id = empleado.IdEmpleado,
-                    NombreCompleto = empleado.Nombre,
+                    NombreCompleto =
+                        $"{empleado.Nombre} {empleado.PrimerApellido} {empleado.SegundoApellido}".Trim(),
                     NombreUsuario = empleado.NombreUsuario,
                     CorreoElectronico =
                         empleado.CorreoElectronico ?? string.Empty,

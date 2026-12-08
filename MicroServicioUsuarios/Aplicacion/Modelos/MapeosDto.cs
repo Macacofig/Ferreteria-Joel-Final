@@ -15,6 +15,8 @@ namespace FERRETERIA__Joel.Aplicacion.Modelos
             {
                 IdEmpleado = empleado.IdEmpleado,
                 Nombre = empleado.Nombre,
+                PrimerApellido = empleado.PrimerApellido,
+                SegundoApellido = empleado.SegundoApellido,
                 NombreUsuario = empleado.NombreUsuario,
                 Rol = empleado.Rol,
                 Telefono = empleado.Telefono,

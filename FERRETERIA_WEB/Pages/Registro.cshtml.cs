@@ -62,6 +62,8 @@ namespace FERRETERIA__Joel.Pages
                     await _api.CrearAsync(token, new CrearUsuarioApi
                     {
                         Nombre = Solicitud.Nombre,
+                        PrimerApellido = Solicitud.PrimerApellido,
+                        SegundoApellido = Solicitud.SegundoApellido,
                         Telefono = Solicitud.Telefono,
                         CorreoElectronico = Solicitud.CorreoElectronico,
                         Rol = Solicitud.Rol
@@ -192,6 +194,8 @@ namespace FERRETERIA__Joel.Pages
         private void NormalizarDatos()
         {
             Solicitud.Nombre = NormalizarTexto(Solicitud.Nombre);
+            Solicitud.PrimerApellido = NormalizarTexto(Solicitud.PrimerApellido);
+            Solicitud.SegundoApellido = NormalizarTexto(Solicitud.SegundoApellido);
             Solicitud.Telefono = NormalizarTexto(Solicitud.Telefono);
             Solicitud.CorreoElectronico =
                 NormalizarTexto(Solicitud.CorreoElectronico);

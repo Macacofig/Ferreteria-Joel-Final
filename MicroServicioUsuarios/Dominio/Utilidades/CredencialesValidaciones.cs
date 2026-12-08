@@ -24,6 +24,13 @@ namespace FERRETERIA__Joel.Dominio.Utilidades
                 ConfiguracionCredenciales.NombreMaxLength);
         }
 
+        public bool EsApellidoValido(string? apellido)
+        {
+            return ValidacionesTexto.EsNombreValido(
+                apellido,
+                ConfiguracionCredenciales.ApellidoMaxLength);
+        }
+
         public bool EsTelefonoValido(string? telefono)
         {
             if (string.IsNullOrWhiteSpace(telefono))

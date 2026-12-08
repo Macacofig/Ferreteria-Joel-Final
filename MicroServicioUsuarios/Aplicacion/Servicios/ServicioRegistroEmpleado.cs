@@ -75,8 +75,18 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
 
             string token = GeneradorTokenActivacion.Generar();
 
+            NormalizadorApellidos.Resultado apellidos =
+                NormalizadorApellidos.Normalizar(
+                    null,
+                    solicitud.PrimerApellido,
+                    solicitud.SegundoApellido);
+
+            // El usuario se genera solo con el primer apellido para conservar
+            // convenciones existentes ("María López" → "mlopez", no "mlope zperez").
             Result<string> nombreUsuarioResultado =
-                await GenerarNombreUsuarioDisponibleAsync(solicitud.Nombre);
+                await GenerarNombreUsuarioDisponibleAsync(
+                    solicitud.Nombre,
+                    apellidos.PrimerApellido);
 
             if (nombreUsuarioResultado.EsFallo)
             {
@@ -93,6 +103,8 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
             Empleado empleado = new()
             {
                 Nombre = NormalizadorTexto.Colapsar(solicitud.Nombre),
+                PrimerApellido = apellidos.PrimerApellido,
+                SegundoApellido = apellidos.SegundoApellido,
                 NombreUsuario = nombreUsuario,
                 Rol = RolesSistema.Normalizar(solicitud.Rol),
                 Telefono = NormalizadorTexto.Colapsar(solicitud.Telefono),
@@ -115,7 +127,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
 
             await _enviadorCorreo.EnviarActivacionAsync(
                 empleado.CorreoElectronico!,
-                empleado.Nombre,
+                $"{empleado.Nombre} {empleado.PrimerApellido} {empleado.SegundoApellido}".Trim(),
                 enlace);
 
             return new ResultadoRegistro
@@ -186,7 +198,7 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
 
             await _enviadorCorreo.EnviarActivacionAsync(
                 empleado.CorreoElectronico,
-                empleado.Nombre,
+                $"{empleado.Nombre} {empleado.PrimerApellido} {empleado.SegundoApellido}".Trim(),
                 enlace);
 
             return new ResultadoRegistro
@@ -279,9 +291,10 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
         }
 
         private async Task<Result<string>> GenerarNombreUsuarioDisponibleAsync(
-            string? nombre)
+            string? nombre,
+            string? apellido)
         {
-            string baseUsuario = GeneradorNombreUsuario.Base(nombre);
+            string baseUsuario = GeneradorNombreUsuario.Base(nombre, apellido);
 
             for (int sufijo = 1;
                  sufijo <= MaximoSufijoNombreUsuario;

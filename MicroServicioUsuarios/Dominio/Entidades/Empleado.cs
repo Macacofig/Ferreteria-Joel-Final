@@ -5,8 +5,14 @@
         public int IdEmpleado { get; set; }
         public string Nombre { get; set; } = string.Empty;
 
-        // Nombre de usuario generado automáticamente a partir del nombre
-        // (por ejemplo "maria"). Es único a nivel de base de datos.
+        /// <summary>Primer apellido del empleado.</summary>
+        public string? PrimerApellido { get; set; }
+
+        /// <summary>Segundo apellido del empleado (puede ser nulo).</summary>
+        public string? SegundoApellido { get; set; }
+
+        // Nombre de usuario generado automáticamente a partir del nombre y el
+        // primer apellido (por ejemplo "mlopez"). Es único a nivel de base de datos.
         public string? NombreUsuario { get; set; }
 
         public string Rol { get; set; } = string.Empty;

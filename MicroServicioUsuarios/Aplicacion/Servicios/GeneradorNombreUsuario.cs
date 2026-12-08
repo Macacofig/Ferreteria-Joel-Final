@@ -16,13 +16,21 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
     {
         public const int LongitudMaxima = 60;
 
-        public static string Base(string? nombre)
+        public static string Base(string? nombre, string? apellido)
         {
             string nombreLimpio = Limpiar(nombre);
+            string apellidoLimpio = Limpiar(apellido);
 
-            string baseUsuario = nombreLimpio.Length > 0
-                ? nombreLimpio
-                : "usuario";
+            string inicial = nombreLimpio.Length > 0
+                ? nombreLimpio[..1]
+                : "u";
+
+            string baseUsuario = inicial + apellidoLimpio;
+
+            if (baseUsuario.Length == 0)
+            {
+                baseUsuario = "usuario";
+            }
 
             return baseUsuario.Length > LongitudMaxima
                 ? baseUsuario[..LongitudMaxima]

@@ -12,6 +12,10 @@ namespace FERRETERIA__Joel.Aplicacion.Modelos
     {
         public string Nombre { get; set; } = string.Empty;
 
+        public string? PrimerApellido { get; set; }
+
+        public string? SegundoApellido { get; set; }
+
         public string Telefono { get; set; } = string.Empty;
 
         public string CorreoElectronico { get; set; } = string.Empty;

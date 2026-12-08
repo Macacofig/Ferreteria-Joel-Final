@@ -82,7 +82,15 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
                 };
             }
 
+            NormalizadorApellidos.Resultado apellidos =
+                NormalizadorApellidos.Normalizar(
+                    null,
+                    solicitud.PrimerApellido,
+                    solicitud.SegundoApellido);
+
             actual.Nombre = NormalizadorTexto.Colapsar(solicitud.Nombre);
+            actual.PrimerApellido = apellidos.PrimerApellido;
+            actual.SegundoApellido = apellidos.SegundoApellido;
             actual.Telefono = NormalizadorTexto.Colapsar(solicitud.Telefono);
             actual.CorreoElectronico = correo;
             actual.Rol = RolesSistema.Normalizar(solicitud.Rol);
@@ -129,7 +137,8 @@ namespace FERRETERIA__Joel.Aplicacion.Servicios
                     {
                         NombreUsuario = empleado.NombreUsuario,
                         CorreoElectronico = empleado.CorreoElectronico ?? string.Empty,
-                        NombreCompleto = empleado.Nombre,
+                        NombreCompleto =
+                            $"{empleado.Nombre} {empleado.PrimerApellido} {empleado.SegundoApellido}".Trim(),
                         Rol = RolesSistema.Normalizar(empleado.Rol),
                         IdEmpleado = empleado.IdEmpleado
                     });

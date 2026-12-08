@@ -34,7 +34,7 @@
         <div class="fj-form-grid">
             <div class="fj-form-field @(Model.ErroresCampo.ContainsKey("Ci") ? "fj-form-field-error" : "")">
                 <label class="fj-form-label" asp-for="Solicitud.Ci">CI (cédula de identidad)</label>
-                <input class="fj-input" asp-for="Solicitud.Ci" type="number" min="1" max="99999999" inputmode="numeric" placeholder="Ej: 10234567" /> required
+                <input class="fj-input" asp-for="Solicitud.Ci" type="number" min="1" max="99999999" inputmode="numeric" placeholder="Ej: 10234567" required />
                 <span class="fj-form-hint">Obligatorio. Solo dígitos, hasta 8 cifras.</span>
                 @if (Model.ErroresCampo.TryGetValue("Ci", out var errorCi))
                 {
@@ -44,7 +44,7 @@
 
             <div class="fj-form-field @(Model.ErroresCampo.ContainsKey("Extension") ? "fj-form-field-error" : "")">
                 <label class="fj-form-label" asp-for="Solicitud.Extension">Extensión de la CI</label>
-                <input class="fj-input" asp-for="Solicitud.Extension" type="text" maxlength="2" style="text-transform:uppercase" placeholder="Ej: LP" />
+                <input class="fj-input" asp-for="Solicitud.Extension" type="text" maxlength="2" style="text-transform:uppercase" placeholder="Ej: LP" required />
                 <span class="fj-form-hint">Obligatorio. Una o dos letras del departamento.</span>
                 @if (Model.ErroresCampo.TryGetValue("Extension", out var errorExtension))
                 {
@@ -110,3 +110,18 @@
         </div>
     </form>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var form = document.querySelector('form');
+            if (!form) return;
+            form.addEventListener('submit', function () {
+                var btn = form.querySelector('button[type="submit"]');
+                if (btn) {
+                    btn.disabled = true;
+                }
+            });
+        })();
+    </script>
+}
