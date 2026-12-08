@@ -1,5 +1,6 @@
 using FERRETERIA__Joel.Ayudantes;
 using FERRETERIA__Joel.Dominio.Constantes;
+using FERRETERIA__Joel.Fachadas;
 using FERRETERIA__Joel.Servicios;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -9,23 +10,23 @@ namespace FERRETERIA__Joel.Pages
 {
     /// <summary>
     /// Listado de ventas con modal de detalle (solo lectura) y anulación
-    /// lógica con motivo. Los datos y la anulación se delegan en
-    /// ServicioVentas; la página no consulta MySQL. El administrador solo
-    /// consulta; el EmpleadoVenta además puede anular.
+    /// lógica con motivo. La página delega en <see cref="IFachadaAnulacion"/>,
+    /// que a su vez usa el Adapter HTTP; no consulta MySQL. El administrador
+    /// solo consulta; el EmpleadoVenta además puede anular.
     /// </summary>
     [Authorize(Roles = RolesSistema.Personal)]
     public class VentasModel : PageModel
     {
-        private readonly VentasApiCliente _api;
+        private readonly IFachadaAnulacion _fachadaAnulacion;
         private readonly AuditoriaApi _auditoria;
         private readonly ILogger<VentasModel> _logger;
 
         public VentasModel(
-            VentasApiCliente api,
+            IFachadaAnulacion fachadaAnulacion,
             AuditoriaApi auditoria,
             ILogger<VentasModel> logger)
         {
-            _api = api;
+            _fachadaAnulacion = fachadaAnulacion;
             _auditoria = auditoria;
             _logger = logger;
         }
@@ -38,11 +39,16 @@ namespace FERRETERIA__Joel.Pages
         [BindProperty]
         public string? MotivoAnulacion { get; set; }
 
+        [BindProperty]
+        public string? ClaveIdempotencia { get; set; }
+
         public async Task OnGetAsync()
         {
+            ClaveIdempotencia ??= Guid.NewGuid().ToString("N");
+
             try
             {
-                Ventas = await _api.ListarVentasAsync(ObtenerToken());
+                Ventas = await _fachadaAnulacion.ListarAsync();
             }
             catch (Exception ex)
             {
@@ -58,9 +64,7 @@ namespace FERRETERIA__Joel.Pages
             DetalleVentaApi? detalle;
             try
             {
-                detalle = await _api.ObtenerDetalleAsync(
-                    ObtenerToken(),
-                    idVenta);
+                detalle = await _fachadaAnulacion.ObtenerDetalleAsync(idVenta);
             }
             catch (VentasApiException ex) when (ex.Estado == 404)
             {
@@ -106,12 +110,16 @@ namespace FERRETERIA__Joel.Pages
             bool exitoso = false;
             try
             {
-                ResultadoVentaApi resultado = await _api.AnularVentaAsync(
-                    ObtenerToken(),
+                string clave = string.IsNullOrWhiteSpace(ClaveIdempotencia)
+                    ? Guid.NewGuid().ToString("N")
+                    : ClaveIdempotencia.Trim();
+
+                ResultadoVentaApi resultado = await _fachadaAnulacion.AnularAsync(
                     idVenta,
                     motivoAnulacion is null
                         ? string.Empty
-                        : NormalizadorTexto.Colapsar(motivoAnulacion));
+                        : NormalizadorTexto.Colapsar(motivoAnulacion),
+                    $"venta:anular:{idVenta}:{clave}");
 
                 exitoso = resultado.Exito;
                 if (!resultado.Exito)
@@ -143,12 +151,6 @@ namespace FERRETERIA__Joel.Pages
                 exitoso);
 
             return RedirectToPage();
-        }
-
-        private string? ObtenerToken()
-        {
-            return HttpContext.Session.GetString(
-                UsuariosApiCliente.ClaveSesionJwt);
         }
     }
 }

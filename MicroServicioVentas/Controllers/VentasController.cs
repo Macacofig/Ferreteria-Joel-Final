@@ -21,19 +21,19 @@ namespace MicroServicioVentas.Controllers;
 public sealed class VentasController : ControllerBase
 {
     private readonly IServicioIntegracion _integracion;
-    private readonly IFachadaVenta _fachadaVenta;
-    private readonly IFachadaAnulacion _fachadaAnulacion;
+    private readonly IProcesoRegistroVenta _procesoRegistro;
+    private readonly IProcesoAnulacionVenta _procesoAnulacion;
     private readonly IServicioVentas _servicioVentas;
 
     public VentasController(
         IServicioIntegracion integracion,
-        IFachadaVenta fachadaVenta,
-        IFachadaAnulacion fachadaAnulacion,
+        IProcesoRegistroVenta procesoRegistro,
+        IProcesoAnulacionVenta procesoAnulacion,
         IServicioVentas servicioVentas)
     {
         _integracion = integracion;
-        _fachadaVenta = fachadaVenta;
-        _fachadaAnulacion = fachadaAnulacion;
+        _procesoRegistro = procesoRegistro;
+        _procesoAnulacion = procesoAnulacion;
         _servicioVentas = servicioVentas;
     }
 
@@ -208,7 +208,7 @@ public sealed class VentasController : ControllerBase
     {
         string token = ObtenerToken();
 
-        CalculoVentaDto calculo = await _fachadaVenta.CalcularAsync(solicitud, token, ct);
+        CalculoVentaDto calculo = await _procesoRegistro.CalcularAsync(solicitud, token, ct);
 
         return Ok(calculo);
     }
@@ -245,6 +245,7 @@ public sealed class VentasController : ControllerBase
             IdCliente = solicitud.IdCliente,
             MetodoPago = solicitud.MetodoPago,
             EstadoPago = solicitud.EstadoPago,
+            ClaveIdempotencia = solicitud.ClaveIdempotencia,
             Lineas = solicitud.Lineas.Select(l => new SolicitudLinea
             {
                 IdProducto = l.IdProducto,
@@ -253,7 +254,12 @@ public sealed class VentasController : ControllerBase
         };
 
         ResultadoVentaDto resultado =
-            await _fachadaVenta.RegistrarAsync(venta, idEmpleado.Value, nombreEmpleado, ObtenerToken(), ct);
+            await _procesoRegistro.RegistrarAsync(
+                venta,
+                idEmpleado.Value,
+                nombreEmpleado,
+                ObtenerToken(),
+                ct);
 
         return Ok(new
         {
@@ -372,11 +378,12 @@ public sealed class VentasController : ControllerBase
         }
 
         ResultadoVentaDto resultado =
-            await _fachadaAnulacion.AnularAsync(
+            await _procesoAnulacion.AnularAsync(
                 solicitud.IdVenta,
                 solicitud.Motivo,
                 idEmpleado.Value,
                 nombreEmpleado,
+                solicitud.ClaveIdempotencia,
                 ObtenerToken(),
                 ct);
 
@@ -506,6 +513,7 @@ public sealed class VentasController : ControllerBase
         public int IdCliente { get; set; }
         public string MetodoPago { get; set; } = string.Empty;
         public string EstadoPago { get; set; } = string.Empty;
+        public string? ClaveIdempotencia { get; set; }
         public List<LineaVentaRequest> Lineas { get; set; } = new();
     }
 

@@ -220,6 +220,15 @@
             </div>
 
             <div class="ventas-detalle-totales">
+                <div class="ventas-detalle-linea">
+                    <span>Subtotal</span>
+                    <span id="ventasDetalleSubtotal"></span>
+                </div>
+                <div class="ventas-detalle-linea" id="ventasDetalleFilaDescuento" hidden>
+                    <span>Descuento aplicado</span>
+                    <span id="ventasDetalleDescuento"></span>
+                </div>
+                <div class="fj-descuentos ventas-detalle-descuentos" id="ventasDetalleDescuentos" hidden></div>
                 <div class="ventas-detalle-total"><span>Total</span><span id="ventasDetalleTotal"></span></div>
             </div>
 
@@ -245,6 +254,7 @@
 
             <form method="post" asp-page-handler="Anular" id="ventasAnularForm" class="fj-form">
                 <input type="hidden" id="ventasAnularId" name="IdVenta" value="" />
+                <input type="hidden" asp-for="ClaveIdempotencia" />
 
                 <div class="fj-form-field">
                     <label for="ventasAnularMotivo">Motivo de la anulación</label>

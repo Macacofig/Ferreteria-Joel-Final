@@ -3,8 +3,11 @@ using MicroServicioVentas.Dominio.Resultados;
 
 namespace MicroServicioVentas.Aplicacion.Puertos;
 
-/// <summary>Fachada de actualización de stock: habla con Productos por mensajes.</summary>
-public interface IFachadaActualizacion
+/// <summary>
+/// Caso de uso de actualización de stock: prepara el comando y lo deja en el
+/// Outbox. La comunicación con Productos sigue siendo por RabbitMQ.
+/// </summary>
+public interface IGestorActualizacionStock
 {
     Task<Result> SolicitarDescuentoAsync(
         int idVenta,

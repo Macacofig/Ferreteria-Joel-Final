@@ -1,4 +1,5 @@
 using FERRETERIA__Joel.Dominio.Constantes;
+using FERRETERIA__Joel.Fachadas;
 using FERRETERIA__Joel.Servicios;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -6,20 +7,21 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace FERRETERIA__Joel.Pages
 {
     /// <summary>
-    /// Catálogo de productos de solo consulta. Los datos llegan de
-    /// ServicioVentas con el JWT de la sesión; la página no consulta MySQL.
+    /// Catálogo de productos de solo consulta. La página delega en
+    /// <see cref="IFachadaActualizacion"/>, que usa el Adapter HTTP con el JWT
+    /// de la sesión; no consulta MySQL directamente.
     /// </summary>
     [Authorize(Roles = RolesSistema.Personal)]
     public class CatalogoProductosModel : PageModel
     {
-        private readonly VentasApiCliente _api;
+        private readonly IFachadaActualizacion _fachadaActualizacion;
         private readonly ILogger<CatalogoProductosModel> _logger;
 
         public CatalogoProductosModel(
-            VentasApiCliente api,
+            IFachadaActualizacion fachadaActualizacion,
             ILogger<CatalogoProductosModel> logger)
         {
-            _api = api;
+            _fachadaActualizacion = fachadaActualizacion;
             _logger = logger;
         }
 
@@ -29,8 +31,7 @@ namespace FERRETERIA__Joel.Pages
         {
             try
             {
-                Productos = await _api.ObtenerCatalogoAsync(
-                    ObtenerToken(),
+                Productos = await _fachadaActualizacion.ObtenerCatalogoAsync(
                     soloActivos: false);
             }
             catch (Exception ex)
@@ -40,12 +41,6 @@ namespace FERRETERIA__Joel.Pages
                     "No se pudo cargar el catálogo de productos.";
                 Productos = new List<ProductoCatalogoApi>();
             }
-        }
-
-        private string? ObtenerToken()
-        {
-            return HttpContext.Session.GetString(
-                UsuariosApiCliente.ClaveSesionJwt);
         }
     }
 }

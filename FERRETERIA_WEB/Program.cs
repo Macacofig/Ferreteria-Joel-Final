@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using FERRETERIA__Joel.Ayudantes;
+using FERRETERIA__Joel.Fachadas;
 using FERRETERIA__Joel.Servicios;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -104,6 +105,12 @@ builder.Services.AddHttpClient<VentasApiCliente>(client =>
     client.BaseAddress = new Uri(ventasApiUrl.TrimEnd('/') + "/");
     client.Timeout = TimeSpan.FromSeconds(30);
 });
+
+// Patrón Facade (frontend): las páginas dependen de una fachada por proceso y
+// esta delega en VentasApiCliente (Adapter), que conoce la API de ventas.
+builder.Services.AddScoped<IFachadaActualizacion, FachadaActualizacion>();
+builder.Services.AddScoped<IFachadaVenta, FachadaVenta>();
+builder.Services.AddScoped<IFachadaAnulacion, FachadaAnulacion>();
 
 string clientesApiUrl = builder.Configuration["Servicios:ClientesApiUrl"]
     ?? builder.Configuration["Servicios__ClientesApiUrl"]

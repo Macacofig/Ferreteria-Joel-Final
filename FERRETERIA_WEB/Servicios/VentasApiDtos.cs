@@ -116,6 +116,12 @@ namespace FERRETERIA__Joel.Servicios
 
         public DateTime Fecha { get; set; }
 
+        public decimal MontoSubtotal { get; set; }
+
+        public decimal MontoDescuento { get; set; }
+
+        public string? DescuentoDetalle { get; set; }
+
         public decimal Total { get; set; }
 
         public string? MotivoAnulacion { get; set; }
@@ -188,6 +194,9 @@ namespace FERRETERIA__Joel.Servicios
 
         public string EstadoPago { get; set; } = string.Empty;
 
+        /// <summary>Clave estable por intento para evitar ventas duplicadas.</summary>
+        public string? ClaveIdempotencia { get; set; }
+
         public List<LineaVentaApi> Lineas { get; set; } = new();
     }
 
@@ -207,6 +216,9 @@ namespace FERRETERIA__Joel.Servicios
         public int IdVenta { get; set; }
 
         public string Motivo { get; set; } = string.Empty;
+
+        /// <summary>Clave estable por intento para evitar anulaciones duplicadas.</summary>
+        public string? ClaveIdempotencia { get; set; }
     }
 
     /// <summary>

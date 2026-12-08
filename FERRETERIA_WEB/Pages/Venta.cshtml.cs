@@ -1,5 +1,6 @@
 using FERRETERIA__Joel.Dominio.Constantes;
 using FERRETERIA__Joel.Ayudantes;
+using FERRETERIA__Joel.Fachadas;
 using FERRETERIA__Joel.Modelos;
 using FERRETERIA__Joel.Servicios;
 using Microsoft.AspNetCore.Authorization;
@@ -9,26 +10,33 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace FERRETERIA__Joel.Pages
 {
     /// <summary>
-    /// Pantalla de registro de venta. La presentación solo habla con
-    /// ServicioVentas mediante su cliente HTTP: nunca accede a repositorios
-    /// ni transacciones. El precio y los totales siempre se resuelven en la
-    /// API, enviando únicamente producto y cantidad.
+    /// Pantalla de registro de venta. La presentación solo habla con la
+    /// <see cref="IFachadaVenta"/>, que delega en el Adapter HTTP: nunca accede
+    /// a repositorios ni transacciones. El precio y los totales siempre se
+    /// resuelven en la API, enviando únicamente producto y cantidad.
     /// </summary>
     [Authorize(Roles = RolesSistema.EmpleadoVenta)]
     public class VentaModel : PageModel
     {
-        private readonly VentasApiCliente _api;
+        private readonly IFachadaVenta _fachadaVenta;
         private readonly AuditoriaApi _auditoria;
         private readonly ILogger<VentaModel> _logger;
 
         public VentaModel(
-            VentasApiCliente api,
+            IFachadaVenta fachadaVenta,
             AuditoriaApi auditoria,
             ILogger<VentaModel> logger)
         {
-            _api = api;
+            _fachadaVenta = fachadaVenta;
             _auditoria = auditoria;
             _logger = logger;
+        }
+
+        public void OnGet()
+        {
+            // Una clave por carga de formulario: los reintentos o el doble clic
+            // reutilizan la misma y el backend devuelve el resultado ya emitido.
+            ClaveIdempotencia ??= Guid.NewGuid().ToString("N");
         }
 
         public IReadOnlyList<string> MetodosPago { get; } = new[]
@@ -48,14 +56,16 @@ namespace FERRETERIA__Joel.Pages
         [BindProperty]
         public List<LineaVentaSolicitada> Lineas { get; set; } = new();
 
+        [BindProperty]
+        public string? ClaveIdempotencia { get; set; }
+
         public string? MensajeError { get; set; }
 
         public async Task<IActionResult> OnGetBuscarClientesAsync(string? termino)
         {
             try
             {
-                var clientes = (await _api.BuscarClientesAsync(
-                        ObtenerToken(),
+                var clientes = (await _fachadaVenta.BuscarClientesAsync(
                         termino ?? string.Empty))
                     .Select(c => new
                     {
@@ -85,8 +95,7 @@ namespace FERRETERIA__Joel.Pages
         {
             try
             {
-                var productos = (await _api.BuscarProductosAsync(
-                        ObtenerToken(),
+                var productos = (await _fachadaVenta.BuscarProductosAsync(
                         termino ?? string.Empty))
                     .Select(p => new
                     {
@@ -122,8 +131,7 @@ namespace FERRETERIA__Joel.Pages
         {
             try
             {
-                CalculoVentaApi calculo = await _api.CalcularVentaAsync(
-                    ObtenerToken(),
+                CalculoVentaApi calculo = await _fachadaVenta.CalcularAsync(
                     ConstruirSolicitud());
 
                 return new JsonResult(new
@@ -173,8 +181,7 @@ namespace FERRETERIA__Joel.Pages
                     ? null
                     : nuevoClienteExtension.Trim().ToUpperInvariant();
 
-                ResultadoVentaApi resultado = await _api.CrearClienteAsync(
-                    ObtenerToken(),
+                ResultadoVentaApi resultado = await _fachadaVenta.CrearClienteAsync(
                     new CrearClienteApi
                     {
                         Ci = ci,
@@ -252,8 +259,7 @@ namespace FERRETERIA__Joel.Pages
             ResultadoVentaApi resultado;
             try
             {
-                resultado = await _api.RegistrarVentaAsync(
-                    ObtenerToken(),
+                resultado = await _fachadaVenta.RegistrarAsync(
                     ConstruirSolicitud());
             }
             catch (Exception ex)
@@ -298,8 +304,7 @@ namespace FERRETERIA__Joel.Pages
             ResultadoVentaApi resultado;
             try
             {
-                resultado = await _api.RegistrarVentaAsync(
-                    ObtenerToken(),
+                resultado = await _fachadaVenta.RegistrarAsync(
                     ConstruirSolicitud());
             }
             catch (VentasApiException ex)
@@ -371,11 +376,18 @@ namespace FERRETERIA__Joel.Pages
         private RegistrarVentaApi ConstruirSolicitud()
         {
             // El estado del pago no se toma del cliente: lo fija el servidor.
+            // La clave se prefija con la operación para no colisionar con la
+            // anulación y se conserva durante los reintentos de la página.
+            string clave = string.IsNullOrWhiteSpace(ClaveIdempotencia)
+                ? Guid.NewGuid().ToString("N")
+                : ClaveIdempotencia.Trim();
+
             return new RegistrarVentaApi
             {
                 IdCliente = IdCliente,
                 MetodoPago = MetodoPago,
                 EstadoPago = EstadoPago.Pagado,
+                ClaveIdempotencia = $"venta:registrar:{clave}",
                 Lineas = Lineas
                     .Select(l => new LineaVentaApi
                     {
@@ -384,12 +396,6 @@ namespace FERRETERIA__Joel.Pages
                     })
                     .ToList()
             };
-        }
-
-        private string? ObtenerToken()
-        {
-            return HttpContext.Session.GetString(
-                UsuariosApiCliente.ClaveSesionJwt);
         }
     }
 }

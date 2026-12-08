@@ -164,9 +164,9 @@ builder.Services.AddScoped<FabricaEstrategiasDescuento>();
 
 // ===================== Aplicación: Casos de uso =====================
 builder.Services.AddScoped<ICalculadoraVenta, CalculadoraVenta>();
-builder.Services.AddScoped<IFachadaActualizacion, FachadaActualizacion>();
-builder.Services.AddScoped<IFachadaVenta, FachadaVenta>();
-builder.Services.AddScoped<IFachadaAnulacion, FachadaAnulacion>();
+builder.Services.AddScoped<IGestorActualizacionStock, GestorActualizacionStock>();
+builder.Services.AddScoped<IProcesoRegistroVenta, ProcesoRegistroVenta>();
+builder.Services.AddScoped<IProcesoAnulacionVenta, ProcesoAnulacionVenta>();
 builder.Services.AddScoped<ISagaOrquestador, SagaOrquestador>();
 builder.Services.AddSingleton<IEsperaSagas, EsperaSagas>();
 builder.Services.AddScoped<IServicioIntegracion, ServicioIntegracion>();

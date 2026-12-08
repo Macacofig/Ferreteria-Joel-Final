@@ -104,12 +104,17 @@
     gap: 0.5rem;
 }
 
-.ventas-detalle-totales > div {
+.ventas-detalle-totales .ventas-detalle-linea,
+.ventas-detalle-totales .ventas-detalle-total {
     display: flex;
     justify-content: space-between;
     gap: 1rem;
     color: var(--texto-sec);
     font-size: 0.9rem;
+}
+
+.ventas-detalle-totales .ventas-detalle-descuentos {
+    margin: 0.25rem 0 0.35rem;
 }
 
 .ventas-detalle-totales .ventas-detalle-total {

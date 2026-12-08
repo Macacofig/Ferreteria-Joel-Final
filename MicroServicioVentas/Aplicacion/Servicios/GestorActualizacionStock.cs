@@ -11,16 +11,16 @@ using MicroServicioVentas.Aplicacion.Utilidades;
 namespace MicroServicioVentas.Aplicacion.Servicios;
 
 /// <summary>
-/// Fachada de actualización de stock. No accede a la base de datos de
+/// Caso de uso de actualización de stock. No accede a la base de datos de
 /// Productos: prepara el comando y lo deja en la tabla Outbox dentro de la
 /// misma transacción local que la venta. El publicador lo envía a RabbitMQ y
 /// Productos aplica el cambio de forma idempotente.
 /// </summary>
-public sealed class FachadaActualizacion : IFachadaActualizacion
+public sealed class GestorActualizacionStock : IGestorActualizacionStock
 {
     private readonly IRepositorioOutbox _outbox;
 
-    public FachadaActualizacion(
+    public GestorActualizacionStock(
         CreadorRepositorio<IRepositorioOutbox> creadorOutbox)
     {
         _outbox = creadorOutbox.CrearRepositorio();

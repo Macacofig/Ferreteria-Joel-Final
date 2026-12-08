@@ -26,6 +26,19 @@ public static class EstadosOutboxVenta
     public const string Cancelado = "Cancelado";
 }
 
+/// <summary>
+/// Estados de la tabla técnica <c>idempotencia</c>. Permiten distinguir una
+/// operación en curso de una ya confirmada, así como habilitar reintentos
+/// cuando el intento anterior terminó con error de negocio.
+/// </summary>
+public static class EstadosIdempotencia
+{
+    public const string EnProceso = "EnProceso";
+    public const string Completado = "Completado";
+    public const string Pendiente = "Pendiente";
+    public const string Fallido = "Fallido";
+}
+
 /// <summary>Estados de los registros de la tabla técnica Outbox.</summary>
 public static class EstadosOutbox
 {

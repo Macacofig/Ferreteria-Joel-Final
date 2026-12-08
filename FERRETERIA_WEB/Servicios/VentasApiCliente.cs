@@ -149,6 +149,7 @@ namespace FERRETERIA__Joel.Servicios
             string? token,
             int idVenta,
             string motivo,
+            string? claveIdempotencia = null,
             CancellationToken cancelacion = default)
         {
             return EnviarOperacionAsync(
@@ -157,7 +158,8 @@ namespace FERRETERIA__Joel.Servicios
                 new AnularVentaApi
                 {
                     IdVenta = idVenta,
-                    Motivo = motivo
+                    Motivo = motivo,
+                    ClaveIdempotencia = claveIdempotencia
                 },
                 cancelacion);
         }

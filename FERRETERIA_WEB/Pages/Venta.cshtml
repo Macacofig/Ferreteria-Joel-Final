@@ -40,6 +40,8 @@
           id="ventaForm"
           class="fj-form fj-venta-grid">
 
+        <input type="hidden" asp-for="ClaveIdempotencia" />
+
         <section class="fj-card fj-venta-panel" aria-label="Cliente y pago">
             <h2 class="fj-venta-titulo">Cliente y pago</h2>
 
@@ -125,10 +127,10 @@
                     <span id="subtotalVenta">0.00 Bs</span>
                 </div>
                 <div class="fj-venta-total-fila" id="filaDescuento" hidden>
-                    <span>Descuento</span>
+                    <span>Descuento aplicado</span>
                     <span id="descuentoVenta">- 0.00 Bs</span>
                 </div>
-                <p class="fj-form-ayuda" id="detalleDescuento" hidden></p>
+                <div class="fj-descuentos" id="detalleDescuento" hidden></div>
                 <div class="fj-venta-total-fila fj-venta-total-final">
                     <span>Total</span>
                     <span id="totalFinal">0.00 Bs</span>

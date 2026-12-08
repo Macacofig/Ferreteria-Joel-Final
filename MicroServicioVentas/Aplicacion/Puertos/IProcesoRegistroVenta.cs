@@ -2,8 +2,12 @@ using MicroServicioVentas.Aplicacion.Modelos;
 
 namespace MicroServicioVentas.Aplicacion.Puertos;
 
-/// <summary>Fachada de registro de venta (punto de entrada del proceso).</summary>
-public interface IFachadaVenta
+/// <summary>
+/// Caso de uso de registro de venta. La fachada de la interfaz vive en el
+/// frontend; en el backend este contrato coordina la saga orquestada y la
+/// persistencia local.
+/// </summary>
+public interface IProcesoRegistroVenta
 {
     Task<CalculoVentaDto> CalcularAsync(
         SolicitudVenta solicitud,
