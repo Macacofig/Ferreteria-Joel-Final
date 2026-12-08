@@ -116,6 +116,12 @@ namespace FERRETERIA__Joel.Servicios
 
         public DateTime Fecha { get; set; }
 
+        public decimal MontoSubtotal { get; set; }
+
+        public decimal MontoDescuento { get; set; }
+
+        public string? DescuentoDetalle { get; set; }
+
         public decimal Total { get; set; }
 
         public string? MotivoAnulacion { get; set; }

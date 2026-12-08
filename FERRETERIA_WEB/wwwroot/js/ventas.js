@@ -27,6 +27,67 @@
         return td;
     }
 
+    // El desglose llega como "Estrategia: motivo | Estrategia: motivo".
+    // Se muestra como tarjetas para que el historial explique el descuento
+    // sin una cadena larga y difícil de leer.
+    function analizarDescuentos(detalle) {
+        if (!detalle) return [];
+
+        return detalle.split('|')
+            .map(function (texto) { return texto.trim(); })
+            .filter(function (texto) { return texto.length > 0; })
+            .map(function (texto) {
+                var separador = texto.indexOf(':');
+                var nombre = separador > 0 ? texto.slice(0, separador).trim() : texto;
+                var motivo = separador > 0 ? texto.slice(separador + 1).trim() : '';
+                var porcentaje = /(\d+(?:[.,]\d+)?)\s*%/.exec(texto);
+
+                return {
+                    nombre: nombre,
+                    motivo: motivo,
+                    porcentaje: porcentaje ? porcentaje[1].replace(',', '.') + '%' : ''
+                };
+            });
+    }
+
+    function pintarDescuentos(contenedor, detalle, titulo) {
+        contenedor.replaceChildren();
+
+        var items = analizarDescuentos(detalle);
+        if (items.length === 0) {
+            contenedor.hidden = true;
+            return;
+        }
+
+        if (titulo) {
+            contenedor.appendChild(crear('p', 'fj-descuentos-titulo', titulo));
+        }
+
+        var lista = crear('ul', 'fj-descuentos-lista');
+        items.forEach(function (item) {
+            var tarjeta = crear('li', 'fj-descuento');
+            var cabecera = crear('div', 'fj-descuento-cab');
+
+            cabecera.appendChild(crear('span', 'fj-descuento-nombre', item.nombre));
+
+            if (item.porcentaje) {
+                cabecera.appendChild(
+                    crear('span', 'fj-descuento-badge', item.porcentaje));
+            }
+
+            tarjeta.appendChild(cabecera);
+
+            if (item.motivo) {
+                tarjeta.appendChild(crear('p', 'fj-descuento-motivo', item.motivo));
+            }
+
+            lista.appendChild(tarjeta);
+        });
+
+        contenedor.appendChild(lista);
+        contenedor.hidden = false;
+    }
+
     function abrirModal(modal) {
         modal.classList.add('is-open');
         modal.setAttribute('aria-hidden', 'false');
@@ -49,6 +110,10 @@
     var fechaEl = document.getElementById('ventasDetalleFecha');
     var pagoEl = document.getElementById('ventasDetallePago');
     var lineasEl = document.getElementById('ventasDetalleLineas');
+    var subtotalEl = document.getElementById('ventasDetalleSubtotal');
+    var descuentoEl = document.getElementById('ventasDetalleDescuento');
+    var filaDescuentoEl = document.getElementById('ventasDetalleFilaDescuento');
+    var descuentosEl = document.getElementById('ventasDetalleDescuentos');
     var totalEl = document.getElementById('ventasDetalleTotal');
     var motivoEl = document.getElementById('ventasDetalleMotivo');
 
@@ -87,7 +152,43 @@
                 });
             }
 
-            if (totalEl) totalEl.textContent = dinero(v.total);
+            var total = Number(v.total || 0);
+            var subtotal = Number(v.montoSubtotal || 0);
+
+            // Respaldo para ventas antiguas sin subtotal persistido: se
+            // reconstruye sumando las líneas para que el desglose cuadre.
+            if (!subtotal && Array.isArray(v.lineas)) {
+                subtotal = v.lineas.reduce(function (suma, l) {
+                    return suma + Number(l.total || 0);
+                }, 0);
+            }
+
+            var descuento = Number(v.montoDescuento || 0);
+            if (!v.montoDescuento && subtotal > total) {
+                descuento = subtotal - total;
+            }
+
+            var hayDescuento = descuento > 0;
+
+            if (subtotalEl) subtotalEl.textContent = dinero(subtotal);
+            if (filaDescuentoEl) filaDescuentoEl.hidden = !hayDescuento;
+            if (descuentoEl) {
+                descuentoEl.textContent = hayDescuento ? '- ' + dinero(descuento) : '';
+            }
+
+            if (descuentosEl) {
+                if (hayDescuento && v.descuentoDetalle) {
+                    pintarDescuentos(
+                        descuentosEl,
+                        v.descuentoDetalle,
+                        'Descuentos aplicados');
+                } else {
+                    descuentosEl.replaceChildren();
+                    descuentosEl.hidden = true;
+                }
+            }
+
+            if (totalEl) totalEl.textContent = dinero(total);
 
             if (motivoEl) {
                 if (v.estadoVenta === 'Anulada' && v.motivoAnulacion) {

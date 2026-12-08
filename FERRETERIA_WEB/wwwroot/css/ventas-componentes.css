@@ -368,3 +368,81 @@
         flex: 1;
     }
 }
+
+/* ---------- Desglose de descuentos ----------
+   Se usa en Registrar venta y en el detalle del Historial. Cada
+   promoción se muestra como una tarjeta sutil con su porcentaje y el
+   motivo, en lugar de una cadena de texto separada por barras. */
+
+.fj-descuentos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.7rem 0.8rem;
+    border: 0.0625rem solid var(--borde-suave);
+    border-radius: var(--radius-sm, 0.5rem);
+    background: color-mix(in srgb, var(--amarillo) 6%, var(--fondo-card));
+}
+
+.fj-descuentos-titulo {
+    margin: 0;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--texto-ter);
+}
+
+.fj-descuentos-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.fj-descuento {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.5rem 0.65rem;
+    border: 0.0625rem solid var(--borde-suave);
+    border-left: 0.1875rem solid var(--amarillo);
+    border-radius: var(--radius-sm, 0.5rem);
+    background: var(--fondo-elevado);
+}
+
+.fj-descuento-cab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.fj-descuento-nombre {
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--texto);
+}
+
+.fj-descuento-badge {
+    flex: none;
+    padding: 0.08rem 0.5rem;
+    border-radius: 999px;
+    background: var(--amarillo-bg);
+    border: 0.0625rem solid var(--amarillo-borde);
+    color: var(--amarillo-texto);
+    font-size: 0.72rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.fj-descuento-motivo {
+    margin: 0;
+    font-size: 0.76rem;
+    line-height: 1.4;
+    color: var(--texto-ter);
+}
