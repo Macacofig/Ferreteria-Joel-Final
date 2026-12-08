@@ -1,4 +1,4 @@
-@page
+﻿@page
 @model FERRETERIA__Joel.Pages.Productos.MarcasModel
 @{
     ViewData["Title"] = "Gestión de Marcas";
@@ -261,7 +261,15 @@
 
                     <div class="fj-form-field">
                         <label class="fj-form-label" asp-for="Solicitud.PaisOrigen">País de origen</label>
-                        <input class="fj-input" asp-for="Solicitud.PaisOrigen" maxlength="80" placeholder="Ej. Alemania" />
+                        <select class="fj-input" asp-for="Solicitud.PaisOrigen">
+                            <option value="">Seleccione un país</option>
+                            <option value="Bolivia">Bolivia</option>
+                            <option value="Alemania">Alemania</option>
+                            <option value="Estados Unidos">Estados Unidos</option>
+                            <option value="China">China</option>
+                            <option value="Brasil">Brasil</option>
+                            <option value="México">México</option>
+                        </select>
                     </div>
                 </div>
 
@@ -312,6 +320,34 @@
                     });
             }
 
+            function limpiarPaisTemporal() {
+                Array.from(pais.options).forEach(function (opcion) {
+                    if (opcion.dataset.temporal) opcion.remove();
+                });
+            }
+
+            function seleccionarPais(valor) {
+                limpiarPaisTemporal();
+                if (!valor) {
+                    pais.value = '';
+                    return;
+                }
+
+                var existe = Array.from(pais.options).some(function (opcion) {
+                    return opcion.value === valor;
+                });
+
+                if (!existe) {
+                    var opcionActual = document.createElement('option');
+                    opcionActual.value = valor;
+                    opcionActual.textContent = valor + ' (registrado)';
+                    opcionActual.dataset.temporal = '1';
+                    pais.appendChild(opcionActual);
+                }
+
+                pais.value = valor;
+            }
+
             function abrir(titulo, boton) {
                 tituloModal.textContent = titulo;
                 textoGuardar.textContent = boton;
@@ -329,7 +365,7 @@
                 boton.addEventListener('click', function () {
                     id.value = '';
                     nombre.value = '';
-                    pais.value = '';
+                    seleccionarPais('');
                     abrir('Nueva Marca', 'Guardar Marca');
                     nombre.focus();
                 });
@@ -339,7 +375,7 @@
                 boton.addEventListener('click', function () {
                     id.value = boton.dataset.id || '';
                     nombre.value = boton.dataset.nombre || '';
-                    pais.value = boton.dataset.pais || '';
+                    seleccionarPais(boton.dataset.pais || '');
                     abrir('Editar Marca', 'Guardar Cambios');
                     nombre.focus();
                 });

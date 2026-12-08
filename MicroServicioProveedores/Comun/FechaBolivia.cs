@@ -1,33 +1,33 @@
-using System;
 
 namespace MicroServicioProveedores.Comun;
 
-/// <summary>
-/// Fecha y hora de Bolivia (UTC-4, sin horario de verano).
-/// Prueba "SA Western Standard Time" (Windows) y, como alternativa,
-/// "America/La_Paz" (Docker/Linux).
-/// </summary>
 public static class FechaBolivia
 {
-    private static readonly TimeZoneInfo _zona;
+    private static readonly TimeZoneInfo ZonaBolivia =
+        TimeZoneInfo.CreateCustomTimeZone(
+            "Bolivia",
+            TimeSpan.FromHours(-4),
+            "Hora de Bolivia",
+            "Hora de Bolivia"
+        );
 
-    static FechaBolivia()
+    public static DateTime Ahora()
     {
-        foreach (string id in new[] { "SA Western Standard Time", "America/La_Paz" })
-        {
-            try
-            {
-                _zona = TimeZoneInfo.FindSystemTimeZoneById(id);
-                return;
-            }
-            catch
-            {
-            }
-        }
+        // Obtener el instante actual en UTC.
+        DateTime utc = DateTime.UtcNow;
 
-        _zona = TimeZoneInfo.Utc;
+        // Convertir a la hora del reloj boliviano.
+        DateTime bolivia = TimeZoneInfo.ConvertTimeFromUtc(
+            utc,
+            ZonaBolivia
+        );
+
+        // IMPORTANTE:
+        // Etiquetar la hora boliviana como UTC SIN modificar sus números.
+        // Así MongoDB no vuelve a convertirla al serializar.
+        return DateTime.SpecifyKind(
+            bolivia,
+            DateTimeKind.Utc
+        );
     }
-
-    public static DateTime Ahora() =>
-        TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, _zona);
 }

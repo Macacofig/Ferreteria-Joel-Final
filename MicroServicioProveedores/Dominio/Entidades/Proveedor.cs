@@ -200,4 +200,19 @@ public class Proveedor
 
         return errores;
     }
+
+    public void EstablecerFechaCreacion(DateTime fecha)
+    {
+        FechaCreacion = fecha;
+    }
+
+    public void EstablecerFechaModificacion(DateTime fecha)
+    {
+        FechaModificacion = fecha;
+    }
+
+    public void EstablecerFechaBaja(DateTime fecha)
+    {
+        FechaBaja = fecha;
+    }
 }

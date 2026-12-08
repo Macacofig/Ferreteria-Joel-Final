@@ -1,4 +1,5 @@
-﻿using MongoDB.Bson.Serialization.Attributes;
+﻿using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
 
 namespace MicroServicioProveedores.Infraestructura.Persistencia;
 
@@ -26,18 +27,21 @@ internal class ProveedorDocumento
     public bool Estado { get; set; } = true;
 
     [BsonElement("fechaCreacion")]
+    [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
     public DateTime FechaCreacion { get; set; }
 
     [BsonElement("usuarioCreacion")]
     public int? UsuarioCreacion { get; set; }
 
     [BsonElement("fechaModificacion")]
+    [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
     public DateTime? FechaModificacion { get; set; }
 
     [BsonElement("usuarioModificacion")]
     public int? UsuarioModificacion { get; set; }
 
     [BsonElement("fechaBaja")]
+    [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
     public DateTime? FechaBaja { get; set; }
 
     [BsonElement("usuarioBaja")]
