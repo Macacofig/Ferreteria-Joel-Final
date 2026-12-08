@@ -57,6 +57,7 @@ public class MongoProveedorRepositorio : IRepositorioProveedores
     {
         try
         {
+            proveedor.EstablecerFechaCreacion(FechaBolivia.Ahora());
             await _proveedores.InsertOneAsync(MapearADocumento(proveedor), cancellationToken: ct);
             return Result.Ok();
         }
@@ -72,6 +73,8 @@ public class MongoProveedorRepositorio : IRepositorioProveedores
     {
         try
         {
+            proveedor.EstablecerFechaModificacion(FechaBolivia.Ahora());
+
             var resultado = await _proveedores.ReplaceOneAsync(
                 p => p.Id == proveedor.Id,
                 MapearADocumento(proveedor),

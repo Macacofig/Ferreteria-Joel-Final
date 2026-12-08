@@ -31,8 +31,3 @@ CREATE TABLE IF NOT EXISTS factura_detalle (
     Total DECIMAL(18,2) NOT NULL,
     CONSTRAINT FK_FacturaDetalle_Factura FOREIGN KEY (IdFactura) REFERENCES factura(IdFactura) ON DELETE CASCADE
 );
-
-CREATE TABLE IF NOT EXISTS idempotencia (
-    IdempotenciaKey VARCHAR(100) PRIMARY KEY,
-    FechaRegistro DATETIME NOT NULL
-);
